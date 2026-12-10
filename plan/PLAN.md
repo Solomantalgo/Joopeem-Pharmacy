@@ -193,3 +193,76 @@ The existing Nyanama map targets remain the hard-coded Google Maps embed in `ind
 - Copied source files unchanged into `plan/products/`; SHA-256 comparisons confirmed all 15 archive copies match their originals. All 15 product URLs returned HTTP 200 from a local static server and their served bytes matched the originals. `products.html`, `products.js`, `assets/source-data.md`, and `index.html` also returned HTTP 200.
 - `node --check app.js` and `node --check products.js` passed. A catalog parse confirmed Cosmetics 169, Sundries 244, Diagnostics 46, and Medical Devices 40 (499 browsable items); all 15 new names exist in the source catalog and in both verified-image maps.
 - Browser checks for product ordering and branch map switching remain unavailable due to the computer-use initialization error; no desktop/mobile visual result is claimed.
+
+
+## Product photography batch (2026-12-10)
+
+The latest upload contained 62 files not already used by the catalogue. Visual review found 49 readable photos and 13 zero-byte files. The readable photos yielded **30 new catalogue products** and **15 exact matches to existing products**. A second identical Contour Plus meter photo was not duplicated. Three medicine images remain outside the browsable non-medicine catalogue: Dynamogen oral solution, K-Mac potassium/magnesium citrate oral solution, and Zifam Era DN (formulation not visible). Medicine inventory remains represented by the site summary/enquiry flow.
+
+The current browsable catalogue is **528 products**: Cosmetics 171, Sundries 264, Diagnostics 49 and Medical Devices 44. The source summary includes 6,817 medicines, for 7,345 total records. Sundries now has 109 General Health & Miscellaneous items after removing the duplicate `Sugar Check Glucometer` entry and consolidating it as `Sugachek Glucometer` under Medical Devices. The misspelled `Contour Glucoce Machine` entry is corrected to `Contour Plus Blood Glucose Meter`.
+
+Both `app.js` and `products.js` contain the same 70 exact product-to-image mappings (the previous 25 plus 45 photos from this batch). The homepage and catalogue retain the existing stable image-first sorting after filters/search; package images continue to use `object-fit: contain`. Forty-five selected source photos were copied byte-for-byte into `plan/products/` and are served from there.
+
+### New products and exact matches
+
+| Source file | Package identity from visible label | Catalogue product | Category / group | Confidence and action |
+|---|---|---|---|---|
+| `61QeUII3LUL._AC_UF894,1000_QL80_.jpg.jpeg` | Cetaphil Oily Skin Cleanser, 118ml | Cetaphil Oily Skin Cleanser, 118ml | Cosmetics / Skincare (Face & Body) | High; New catalog item; image attached |
+| `IMG-20261203-WA1276.jpg.jpeg` | Appeton A-Z Kids Vitamin C, blackcurrant flavour, 30mg; 100 alphabet tablets | Appeton A-Z Kids Vitamin C 30mg Chewable Tablets, Blackcurrant Flavour, 100 Tablets | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA1370.jpg.jpeg` | Denk Magnes Direct, 400mg magnesium per stick; 30 sticks | Denk Magnes Direct, 400mg Magnesium, 30 Sticks | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA2781.jpg.jpeg` | Zentokid Omega-3 oral suspension; 10 sticks x 10ml | Zentokid Omega-3 Oral Suspension, 10 Sticks × 10ml | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA2906.jpg.jpeg` | Appeton A-Z Kids Vitamin C, orange flavour, 30mg; 100 alphabet tablets | Appeton A-Z Kids Vitamin C 30mg Chewable Tablets, Orange Flavour, 100 Tablets | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA3484.jpg.jpeg` | Wellteen Him, ages 13-19; 24 nutrients visible | Vitabiotics Wellteen Him, 13–19 Years | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA3990.jpg.jpeg` | Wellkid multivitamin smart chewable, ages 4-12; 21 nutrients | Vitabiotics Wellkid Multivitamin Smart Chewable, 4–12 Years | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA4785.jpg.jpeg` | Abivit strawberry flavour spray, 30ml | Abivit Strawberry Flavour Spray, 30ml | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA5542.jpg.jpeg` | Wellteen Her, ages 13-19; 25 nutrients visible | Vitabiotics Wellteen Her, 13–19 Years | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA6716.jpg.jpeg` | Hovid Chewette C, orange flavour vitamin C, 100mg; 30 tablets | Hovid Chewette C Vitamin C 100mg, Orange Flavour, 30 Tablets | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA7087.jpg.jpeg` | MediWorld Vita-AID multivitamin gummy candy, 30 gummies | MediWorld Vita-AID Multivitamin Gummy Candy, 30 Gummies | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA8295.jpg.jpeg` | Appeton multivitamin lysine with prebiotics | Appeton Multivitamin Lysine with Prebiotics | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA8471.jpg.jpeg` | Haliborange Omega-3 and multivitamin softies, 30 softies | Haliborange Omega-3 & Multivitamin Softies, 30 Softies | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA7609.jpg.jpeg` | Appeton A-Z Kids Vitamin C, strawberry flavour, 30mg; 100 alphabet tablets | Appeton A-Z Kids Vitamin C 30mg Chewable Tablets, Strawberry Flavour, 100 Tablets | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA8686.jpg.jpeg` | Wellkid Immune multivitamin and mineral, ages 4-12 | Vitabiotics Wellkid Immune Multivitamin & Mineral, 4–12 Years | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA8932.jpg.jpeg` | MediWorld Immu Aid vitamin C + zinc gummies | MediWorld Immu Aid Vitamin C + Zinc Gummies | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261203-WA9664.jpg.jpeg` | Wellkid soft jelly multivitamin with flaxseed oil, ages 4-12 | Vitabiotics Wellkid Soft Jelly Multivitamin & Flaxseed Oil, 4–12 Years | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261204-WA3142.jpg.jpeg` | Sidak Preg Clear one-step rapid pregnancy test strip | Sidak Preg Clear One-Step Pregnancy Test Strip | Diagnostics / All Diagnostics | High; New catalog item; image attached |
+| `IMG-20261204-WA3970.jpg.jpeg` | Cranmax Aqua cranberry and ginger syrup, 120ml | Cranmax Aqua Cranberry & Ginger Syrup, 120ml | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261204-WA5474.jpg.jpeg` | Eco-Check malaria Pf/Pv antigen rapid test kit, 1 test | Eco-Check Malaria Pf/Pv Antigen Rapid Test Kit, 1 Test | Diagnostics / All Diagnostics | High; New catalog item; image attached |
+| `IMG-20261204-WA6596.jpg.jpeg` | CRAD-PLUS D-mannose, L-methionine, vitamins A/C/D3/E; sugar-free, 10 chewable tablets | CRAD-PLUS Urinary Health Supplement, 10 Chewable Tablets | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261204-WA6679.jpg.jpeg` | Cranmax Pro cranberry supplement, 10 sachets | Cranmax Pro Cranberry Supplement, 10 Sachets | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261204-WA6786.jpg.jpeg` | Cipla Huf Puf Kit; package says use only with Cipla inhaler | Cipla Huf Puf Kit | Medical Devices / All Medical Devices | High; New catalog item; image attached |
+| `IMG-20261204-WA7966.jpg.jpeg` | Valupak Cranberry, 2000mg; 30 tablets | Valupak Cranberry, 2000mg, 30 Tablets | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261204-WA8077.jpg.jpeg` | OneTouch Select Plus Flex blood glucose meter | OneTouch Select Plus Flex Blood Glucose Meter | Medical Devices / All Medical Devices | High; New catalog item; image attached |
+| `IMG-20261204-WA8551.jpg.jpeg` | On Call Plus blood glucose meter | On Call Plus Blood Glucose Meter | Medical Devices / All Medical Devices | High; New catalog item; image attached |
+| `IMG-20261204-WA8596.jpg.jpeg` | UTI Guard D-mannose, ascorbic acid and proanthocyanidin; 10 sachets | UTI Guard D-Mannose + Ascorbic Acid + Proanthocyanidin, 10 Sachets | Sundries / General Health & Miscellaneous | High; New catalog item; image attached |
+| `IMG-20261204-WA9182.jpg.jpeg` | LiteTouch blood lancets, 28G, 100 pieces | LiteTouch Blood Lancets, 28G, 100 Pieces | Diagnostics / All Diagnostics | High; New catalog item; image attached |
+| `IMG-20261207-WA2602.jpg.jpeg` | Moderma Xtra Hydration dry skin cream, 300ml | Moderma Xtra Hydration Dry Skin Cream, 300ml | Cosmetics / Skincare (Face & Body) | High; New catalog item; image attached |
+| `IMG-20261204-WA2036.jpg.jpeg` | Cofoe blood glucose meter | Cofoe Blood Glucose Meter | Medical Devices / All Medical Devices | High; New catalog item; image attached |
+| `IMG-20261204-WA1910.jpg.jpeg` | First Aid Plaster | First Aid Plaster | Sundries / Wound Care & Dressings | High; Matched existing item; image attached |
+| `IMG-20261204-WA1914.jpg.jpeg` | Contour Plus Blood Glucose Meter | Contour Plus Blood Glucose Meter | Medical Devices / All Medical Devices | High; Matched existing item; image attached |
+| `IMG-20261204-WA2182.jpg.jpeg` | Gluco-One Touch Select Strips 50s | Gluco-One Touch Select Strips 50s | Diagnostics / All Diagnostics | High; Matched existing item; image attached |
+| `IMG-20261204-WA3282.jpg.jpeg` | Alcohol Swabs 100's | Alcohol Swabs 100's | Sundries / Wound Care & Dressings | High; Matched existing item; image attached |
+| `IMG-20261204-WA4151.jpg.jpeg` | ASURE HIV TEST KITS | ASURE HIV TEST KITS | Diagnostics / All Diagnostics | High; Matched existing item; image attached |
+| `IMG-20261204-WA4395.jpg.jpeg` | Digital Thermometer (Evolu) | Digital Thermometer (Evolu) | Medical Devices / All Medical Devices | High; Matched existing item; image attached |
+| `IMG-20261204-WA5678.jpg.jpeg` | Accu Check Safe-T Pro Uno Lancets | Accu Check Safe-T Pro Uno Lancets | Medical Devices / All Medical Devices | High; Matched existing item; image attached |
+| `IMG-20261204-WA6738.jpg.jpeg` | Baby Mask | Baby Mask | Medical Devices / All Medical Devices | High; Matched existing item; image attached |
+| `IMG-20261204-WA6743.jpg.jpeg` | Sugachek Glucometer | Sugachek Glucometer | Medical Devices / All Medical Devices | High; Matched existing item; image attached |
+| `IMG-20261204-WA7350.jpg.jpeg` | Eco-Check HCG Test Pen | Eco-Check HCG Test Pen | Diagnostics / All Diagnostics | High; Matched existing item; image attached |
+| `IMG-20261204-WA7562.jpg.jpeg` | On Call Plus Test Strip, 50s | On Call Plus Test Strip, 50s | Diagnostics / All Diagnostics | High; Matched existing item; image attached |
+| `IMG-20261204-WA7575.jpg.jpeg` | Contour Plus Strips 50's | Contour Plus Strips 50's | Diagnostics / All Diagnostics | High; Matched existing item; image attached |
+| `IMG-20261204-WA8094.jpg.jpeg` | Eco-Check HIV Test Kit | Eco-Check HIV Test Kit | Diagnostics / All Diagnostics | High; Matched existing item; image attached |
+| `IMG-20261204-WA8249.jpg.jpeg` | Blood Lancets, 100s | Blood Lancets, 100s | Diagnostics / All Diagnostics | High; Matched existing item; image attached |
+| `IMG-20261204-WA9623.jpg.jpeg` | ORAQUICK HIV Self-Test | ORAQUICK HIV Self-Test | Diagnostics / All Diagnostics | High; Matched existing item; image attached |
+
+### Not served in this batch
+
+- Zero-byte files left untouched: `images (43).jpeg`, `IMG-20261204-WA0515.jpg.jpeg`, `IMG-20261204-WA1511.jpg.jpeg`, `IMG-20261204-WA1583.jpg.jpeg`, `IMG-20261204-WA1862.jpg.jpeg`, `IMG-20261204-WA1920.jpg.jpeg`, `IMG-20261204-WA1990.jpg.jpeg`, `IMG-20261204-WA2574.jpg.jpeg`, `IMG-20261204-WA2576.jpg.jpeg`, `IMG-20261204-WA9418.jpg.jpeg`, `IMG-20261204-WA9828.jpg.jpeg`, `IMG-20261207-WA0004.jpg.jpeg`, and `IMG-20261207-WA3208.jpg.jpeg`.
+- Medicine or medicine-like images not added to the public non-medicine catalogue: `IMG-20261203-WA9171.jpg.jpeg` (Dynamogen oral solution), `IMG-20261204-WA2157.jpg.jpeg` (K-Mac potassium and magnesium citrate oral solution), and `IMG-20261204-WA8789.jpg.jpeg` (Zifam Era DN; package formulation not legible enough to classify).
+- `IMG-20261204-WA2503.jpg.jpeg` is byte-identical to `IMG-20261204-WA1914.jpg.jpeg` (SHA-256 checked); one Contour Plus meter photo is used.
+
+### Verification
+
+- Every one of the 49 readable uploads was visually inspected; package identity was matched to the exact catalogue name or documented as excluded. All 13 zero-byte files were identified and left unchanged.
+- All 45 serving copies are readable and archived under `plan/products/`; both serving maps have 70 unique keys, every key exists in the catalog, and every mapped file exists.
+- Catalogue category counts match their headings: 171, 264, 49 and 44 (528 browsable products). `node --check app.js` and `node --check products.js` pass.
+- The browser preview was not available for a visual product-card check. No desktop/mobile visual result is claimed.
+

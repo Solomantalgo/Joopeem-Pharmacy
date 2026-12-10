@@ -86,11 +86,11 @@ Source: client's Tally stock export (7,291 SKUs), plus 25 photographed product a
 | Category | Item count |
 |---|---|
 | MEDICINE | 6,817 |
-| SUNDRIES | 244 |
-| COSMETICS | 169 |
-| DIAGNOSTICS | 46 |
-| MEDICAL DEVICES | 40 |
-| **Total** | **7,316** |
+| SUNDRIES | 264 |
+| COSMETICS | 171 |
+| DIAGNOSTICS | 49 |
+| MEDICAL DEVICES | 44 |
+| **Total** | **7,345** |
 
 ### Medicine (6,817 items) — display handling note
 
@@ -122,10 +122,10 @@ Site should represent this category as a summary/stat ("6,800+ medicines in stoc
 
 ---
 
-### Cosmetics (169 items)
+### Cosmetics (171 items)
 
 
-#### Skincare (Face & Body) (67)
+#### Skincare (Face & Body) (69)
 
 - AICHUN COLLAGEN /VIT E SERUM ALOEVERA
 - AICHUN COLLAGEN/VIT C SERUM CARROT
@@ -194,6 +194,9 @@ Site should represent this category as a summary/stat ("6,800+ medicines in stoc
 - THE ORDINARY SALICYLIC ACID 2%
 - Xtrimoist Cream
 - Zinc & Castor Oil Cream, 225g
+
+- Cetaphil Oily Skin Cleanser, 118ml
+- Moderma Xtra Hydration Dry Skin Cream, 300ml
 
 #### Other Cosmetics (30)
 
@@ -326,10 +329,10 @@ Site should represent this category as a summary/stat ("6,800+ medicines in stoc
 
 ---
 
-### Sundries (244 items)
+### Sundries (264 items)
 
 
-#### General Health & Miscellaneous (89)
+#### General Health & Miscellaneous (109)
 
 - Always Dreamzz
 - Always Maxi Extra Long 16s
@@ -396,7 +399,6 @@ Site should represent this category as a summary/stat ("6,800+ medicines in stoc
 - Sugar Free Gold Low-Calorie Sweetener
 - Savlon Antiseptic 125ml
 - Suga Check Blood Glucose Strips
-- Sugar Check Glucometer
 - Tetrabenazine 25mg Tabs
 - Thiomist Inhaler
 - WelTek Joint Collagen Peptides, 10 Sachets × 12g
@@ -420,6 +422,28 @@ Site should represent this category as a summary/stat ("6,800+ medicines in stoc
 - Seven Seas Cod Liver Oil, 60 Capsules
 - Hovid Omega-3 1000mg, 60 Softgels
 - NeoCell Super Collagen+C Type 1 & 3, 250 Tablets
+
+- Denk Magnes Direct, 400mg Magnesium, 30 Sticks
+- Zentokid Omega-3 Oral Suspension, 10 Sticks × 10ml
+- Appeton A-Z Kids Vitamin C 30mg Chewable Tablets, Blackcurrant Flavour, 100 Tablets
+- Appeton A-Z Kids Vitamin C 30mg Chewable Tablets, Orange Flavour, 100 Tablets
+- Appeton A-Z Kids Vitamin C 30mg Chewable Tablets, Strawberry Flavour, 100 Tablets
+- Vitabiotics Wellteen Him, 13–19 Years
+- Vitabiotics Wellkid Multivitamin Smart Chewable, 4–12 Years
+- Abivit Strawberry Flavour Spray, 30ml
+- Vitabiotics Wellteen Her, 13–19 Years
+- Hovid Chewette C Vitamin C 100mg, Orange Flavour, 30 Tablets
+- MediWorld Vita-AID Multivitamin Gummy Candy, 30 Gummies
+- Appeton Multivitamin Lysine with Prebiotics
+- Haliborange Omega-3 & Multivitamin Softies, 30 Softies
+- Vitabiotics Wellkid Immune Multivitamin & Mineral, 4–12 Years
+- MediWorld Immu Aid Vitamin C + Zinc Gummies
+- Vitabiotics Wellkid Soft Jelly Multivitamin & Flaxseed Oil, 4–12 Years
+- Cranmax Aqua Cranberry & Ginger Syrup, 120ml
+- CRAD-PLUS Urinary Health Supplement, 10 Chewable Tablets
+- Cranmax Pro Cranberry Supplement, 10 Sachets
+- Valupak Cranberry, 2000mg, 30 Tablets
+- UTI Guard D-Mannose + Ascorbic Acid + Proanthocyanidin, 10 Sachets
 
 #### Wound Care & Dressings (28)
 
@@ -614,10 +638,10 @@ Site should represent this category as a summary/stat ("6,800+ medicines in stoc
 
 ---
 
-### Diagnostics (46 items)
+### Diagnostics (49 items)
 
 
-#### All Diagnostics (46)
+#### All Diagnostics (49)
 
 - Accu-Check Active Glucose Strips
 - Accucheck Performa Strips
@@ -668,10 +692,14 @@ Site should represent this category as a summary/stat ("6,800+ medicines in stoc
 
 ---
 
-### Medical Devices (40 items)
+- Sidak Preg Clear One-Step Pregnancy Test Strip
+- Eco-Check Malaria Pf/Pv Antigen Rapid Test Kit, 1 Test
+- LiteTouch Blood Lancets, 28G, 100 Pieces
+
+### Medical Devices (44 items)
 
 
-#### All Medical Devices (40)
+#### All Medical Devices (44)
 
 - Accu Check Safe-T Pro Uno Lancets
 - ACCU-CHEK Instant Glucose Machine
@@ -683,7 +711,7 @@ Site should represent this category as a summary/stat ("6,800+ medicines in stoc
 - Cervical Collar -Small
 - Codefree Glucometer
 - Contol D Blood Glucose Strips
-- Contour Glucoce Machine
+- Contour Plus Blood Glucose Meter
 - Cord Clamps
 - Digital Thermometer (Evolu)
 - Durex Extra Safe, 3s
@@ -713,3 +741,8 @@ Site should represent this category as a summary/stat ("6,800+ medicines in stoc
 - Visocor OM60 BP Machine
 - Visomat Comfort 20/40 BP Machine
 - Wintogeno Balm
+
+- Cofoe Blood Glucose Meter
+- OneTouch Select Plus Flex Blood Glucose Meter
+- On Call Plus Blood Glucose Meter
+- Cipla Huf Puf Kit
