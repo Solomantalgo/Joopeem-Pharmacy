@@ -280,8 +280,8 @@ function parseCatalog(md){
     state.catalog[cat]=groups;
   });
 }
-async function loadCatalog(){try{const md=await fetch('assets/source-data.md').then(r=>{if(!r.ok)throw Error();return r.text()});parseCatalog(md);if($('#product-grid'))renderCatalog()}catch(e){if($('#product-grid'))$('#product-grid').innerHTML='<p class="loading">Catalog preview needs a local web server. Please contact us on WhatsApp for availability.</p>'}}
-// Exact package matches for photographed additions; filenames are archived and served from plan/products/.
+function mergeLiveProducts(products){(products||[]).forEach(product=>{if(!state.catalog[product.category]||!product.name)return;let existingGroup='',existingIndex=-1;Object.entries(state.catalog[product.category]).some(([group,items])=>{const index=items.findIndex(item=>(typeof item==='string'?item:item?.name)===product.name);if(index>=0){existingGroup=group;existingIndex=index;return true}return false});const group=existingGroup||product.group||({'Cosmetics':'Skincare (Face & Body)','Sundries':'General Health & Miscellaneous','Diagnostics':'All Diagnostics','Medical Devices':'All Medical Devices'}[product.category]);if(!state.catalog[product.category][group])state.catalog[product.category][group]=[];const photos=Array.isArray(product.images)?product.images:[];if(existingIndex>=0){const old=state.catalog[product.category][existingGroup][existingIndex],previous=typeof old==='string'?{name:old}:old||{},oldImages=Array.isArray(previous.images)?previous.images:[],fallback=previous.image||previous.imageUrl||verifiedProductImages[product.name],merged=photos.concat(oldImages);if(fallback&&!merged.some(image=>image.url===fallback))merged.push({url:fallback,label:'Package'});state.catalog[product.category][existingGroup][existingIndex]={...previous,...product,group:existingGroup,images:merged,image:photos[0]?.url||fallback||previous.image||''}}else state.catalog[product.category][group].push({...product,images:photos,image:photos[0]?.url||''})})}
+async function loadCatalog(){try{const md=await fetch('assets/source-data.md').then(r=>{if(!r.ok)throw Error();return r.text()});parseCatalog(md);if($('#product-grid'))renderCatalog();try{const live=await fetch(`${FEEDBACK_ENDPOINT}?action=productsData`).then(r=>r.ok?r.json():null);if(live?.success&&Array.isArray(live.products)){mergeLiveProducts(live.products);if($('#product-grid'))renderCatalog()}}catch(e){console.warn('Live catalogue additions are temporarily unavailable.',e)}}catch(e){if($('#product-grid'))$('#product-grid').innerHTML='<p class="loading">Catalog preview needs a local web server. Please contact us on WhatsApp for availability.</p>'}}// Exact package matches for photographed additions; filenames are archived and served from plan/products/.
 const verifiedProductImages={
   "BioMan Food Supplement, 60 Tablets":"plan/products/1000360390.jpg.jpeg",
   "France Lait 1 Infant Formula, 0–6 Months, 900g":"plan/products/1000360394.jpg.jpeg",
@@ -358,7 +358,7 @@ function categoryItems(){
   return Object.entries(state.catalog[state.category]||{}).flatMap(([group,items])=>items.map(item=>{
     const product=typeof item==="string"?{name:item}:item||{};
     const name=String(product.name||"");
-    return {name,group,category:state.category,image:String(product.image||product.imageUrl||verifiedProductImages[name]||"").trim()};
+    return {name,group,category:state.category,details:String(product.details||""),images:Array.isArray(product.images)?product.images:[],image:String(product.image||product.imageUrl||verifiedProductImages[name]||product.images?.[0]?.url||"").trim()};
   })).filter(x=>(state.subgroup==="all"||x.group===state.subgroup)&&x.name.toLowerCase().includes(state.search.toLowerCase()));
 }
 function displayCategory(cat){return cat==="Sundries"?"Health Essentials":cat}
@@ -379,7 +379,8 @@ function productVisualMeta(category,group){
 }
 function productVisual(product){
   const meta=productVisualMeta(product.category,product.group);
-  const image=product.image?`<img data-product-image src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" loading="lazy">`:"";
+  const images=product.images.length?product.images:[{url:product.image,label:'Package'}];
+  const image=product.image?`<div class="product-angle-view" data-angle-index="0" data-angle-photos="${escapeHtml(JSON.stringify(images))}"><img data-product-image src="${escapeHtml(images[0].url||product.image)}" alt="${escapeHtml(product.name)} — ${escapeHtml(images[0].label||'Package')} view" loading="lazy"><span class="product-angle-label">${escapeHtml(images[0].label||'Package')}</span>${images.length>1?`<div class="product-angle-controls"><button type="button" data-angle-step="-1" aria-label="Previous ${escapeHtml(product.name)} photo">Previous</button><span data-angle-count>1 / ${images.length}</span><button type="button" data-angle-step="1" aria-label="Next ${escapeHtml(product.name)} photo">Next</button></div>`:''}</div>`:"";
   return `<div class="product-visual visual-theme-${meta.theme} motif-${meta.motif}${product.image?" has-image":""}"><div class="product-visual-placeholder" aria-hidden="true"><span class="product-visual-shape"></span><small>${escapeHtml(meta.label)}</small></div>${image}</div>`;
 }
 
@@ -395,7 +396,7 @@ function renderCatalog(){
   const items=categoryItems().map((item,index)=>({item,index})).sort((a,b)=>Number(Boolean(b.item.image))-Number(Boolean(a.item.image))||a.index-b.index).map(entry=>entry.item),shown=Math.min(state.limit,items.length);
   $("#result-count").textContent=items.length?`Showing ${shown} of ${items.length} products`:"No matching products";
   const grid=$("#product-grid");
-  grid.innerHTML=items.length?items.slice(0,state.limit).map(x=>`<article class="product-card ${categoryCardClass(x.category)}">${productVisual(x)}<h3 title="${escapeHtml(x.name)}">${escapeHtml(x.name)}</h3><small class="product-subgroup">${escapeHtml(displayGroup(x.group))}</small><button data-add="${encodeURIComponent(x.name)}" data-group="${encodeURIComponent(x.category)}">Add Product</button></article>`).join(""):`<div class="catalog-empty"><b>No matching products found.</b><p>Try another search or ask our pharmacy team to help confirm availability.</p><a class="button button-outline wa-link" href="#">Ask our pharmacy team</a></div>`;
+  grid.innerHTML=items.length?items.slice(0,state.limit).map(x=>`<article class="product-card ${categoryCardClass(x.category)}">${productVisual(x)}<h3 title="${escapeHtml(x.name)}">${escapeHtml(x.name)}</h3>${x.details?`<small class="product-package-details">${escapeHtml(x.details)}</small>`:''}<small class="product-subgroup">${escapeHtml(displayGroup(x.group))}</small><button data-add="${encodeURIComponent(x.name)}" data-group="${encodeURIComponent(x.category)}">Add Product</button></article>`).join(""):`<div class="catalog-empty"><b>No matching products found.</b><p>Try another search or ask our pharmacy team to help confirm availability.</p><a class="button button-outline wa-link" href="#">Ask our pharmacy team</a></div>`;
   grid.querySelectorAll("[data-product-image]").forEach(img=>img.addEventListener("error",()=>{const visual=img.closest(".product-visual");if(visual)visual.classList.remove("has-image");img.remove()},{once:true}));
   $("#load-more").hidden=state.limit>=items.length;
   setWaLinks();
@@ -407,6 +408,7 @@ function addItem(name,category){const found=state.cart.find(x=>x.name===name);fo
 function closeCart(){document.body.classList.remove('cart-open','locked');$('.cart-drawer').setAttribute('aria-hidden','true')}
 document.addEventListener('click',e=>{
   const add=e.target.closest("[data-add]");if(add){const productName=decodeURIComponent(add.dataset.add),productCategory=decodeURIComponent(add.dataset.group),product=categoryItems().find(item=>item.name===productName&&item.category===productCategory);addItem(productName,productCategory);if(product)preferenceSignal({type:"product",category:product.category,group:product.group,name:product.name,weight:3})}
+  const angle=e.target.closest('[data-angle-step]');if(angle){const view=angle.closest('.product-angle-view'),photos=JSON.parse(view.dataset.anglePhotos),index=(Number(view.dataset.angleIndex)+Number(angle.dataset.angleStep)+photos.length)%photos.length,photo=photos[index];view.dataset.angleIndex=String(index);view.querySelector('[data-product-image]').src=photo.url;view.querySelector('[data-product-image]').alt=view.querySelector('[data-product-image]').alt.split(' — ')[0]+' — '+(photo.label||'Package')+' view';view.querySelector('.product-angle-label').textContent=photo.label||'Package';view.querySelector('[data-angle-count]').textContent=(index+1)+' / '+photos.length}
   const subgroup=e.target.closest("[data-subgroup]");if(subgroup){state.subgroup=decodeURIComponent(subgroup.dataset.subgroup);state.limit=18;renderCatalog();recordSubgroupInterest(state.category,state.subgroup)}
   if(e.target.closest('[data-open-cart]')){document.body.classList.add('cart-open','locked');$('.cart-drawer').setAttribute('aria-hidden','false')}
   if(e.target.closest('[data-close-cart]'))closeCart();

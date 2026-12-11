@@ -19,3 +19,9 @@ The latest product upload has been reviewed and integrated. Do not repeat or und
 - Faithful polish of eligible people-free pharmacy photos and visual desktop/mobile review are still pending; retain approved existing assets and avoid claiming browser verification if preview is unavailable.
 
 For any future catalog update, add only a confident exact match or a clearly identified new product; preserve the source package identity, do not infer missing strengths/sizes, retain category filters and image-first ordering, and update the plan before finishing. Use `node --check app.js` and `node --check products.js` after site-data changes. Publish/push only when the user explicitly requests it for that task.
+
+## Staff product upload work
+
+For staff product uploads and live catalogue integration, read plan/PRODUCT-UPLOAD-PLAN.md first. Current repository implementation may require an external Apps Script authorization and new Web App deployment before uploads persist or reach the live catalogue.
+For website browser checks, follow `C:\Solomon\Projects\AgentWorkflow\BROWSER_AUTOMATION.md`: use the Chrome-Customer-Debug CDP session at `127.0.0.1:9222`, safely starting it when absent. If it remains unavailable, report browser verification as pending instead of using another profile. Verify the recorded Apps Script project and matching deployment before changing its code.
+The staff uploader is now a dedicated `admin-products.html` page linked from the signed-in `dashboard.html`. Keep session verification, the category review queue, one-to-five photo uploads, and the existing feedback dashboard working. The exact Apps Script project and matching Web App deployment are recorded in `plan/PRODUCT-UPLOAD-PLAN.md`. The shared browser workflow now permits safely starting the dedicated profile when it is absent; use the owner-authorized regular browser only to inspect the already-open Apps Script project, not for client site testing.

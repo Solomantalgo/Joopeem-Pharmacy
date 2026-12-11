@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#174f34">
+  <title>Product uploads · Jopeem Pharmacy Admin</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="product-upload.css">
+</head>
+<body class="product-admin-page">
+  <main class="dashboard-shell product-admin-shell">
+    <header class="product-admin-topbar">
+      <a class="product-admin-brand" href="dashboard.html" aria-label="Jopeem admin dashboard">
+        <span class="brand-mark" aria-hidden="true">J</span>
+        <span><strong>JOPEEM</strong><small>Pharmacy admin</small></span>
+      </a>
+      <nav class="product-admin-nav" aria-label="Admin pages">
+        <a href="dashboard.html">Feedback dashboard</a>
+        <span aria-current="page">Products</span>
+        <button id="product-admin-logout" type="button">Log out</button>
+      </nav>
+    </header>
+
+    <section class="product-admin-hero" aria-labelledby="product-admin-title">
+      <div>
+        <p class="eyebrow">Private catalogue workspace</p>
+        <h1 id="product-admin-title">Add products with confidence.</h1>
+        <p>Upload clear package photos, check the printed product details, and choose where each item belongs. Products with a chosen category appear after saving; recommendations wait for review.</p>
+      </div>
+      <div class="product-admin-hero-mark" aria-hidden="true"><span>01</span><strong>Image<br>first.</strong></div>
+    </section>
+
+    <section class="product-access-gate report-card" id="product-access-gate" aria-live="polite">
+      <p class="eyebrow">Checking staff access</p>
+      <h2>Opening the product workspace…</h2>
+      <p>Sign in through the feedback dashboard to add products.</p>
+      <a class="button primary" href="dashboard.html">Go to staff sign in</a>
+    </section>
+
+    <div id="product-workspace" hidden>
+      <div class="product-admin-intro">
+        <div><span class="product-admin-step">01</span><strong>Confirm the package name</strong><small>Use the wording printed on the product.</small></div>
+        <div><span class="product-admin-step">02</span><strong>Add clear photos</strong><small>Front is enough; add other views when useful.</small></div>
+        <div><span class="product-admin-step">03</span><strong>Choose a category</strong><small>Ask for a recommendation if uncertain.</small></div>
+      </div>
+    </div>
+  </main>
+  <script src="product-upload.js"></script>
+</body>
+</html>

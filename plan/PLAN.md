@@ -1,4 +1,4 @@
-﻿# Jopeem Pharmacy image and gallery plan
+# Jopeem Pharmacy image and gallery plan
 
 ## Goal and guardrails
 
@@ -266,3 +266,8 @@ Both `app.js` and `products.js` contain the same 70 exact product-to-image mappi
 - Catalogue category counts match their headings: 171, 264, 49 and 44 (528 browsable products). `node --check app.js` and `node --check products.js` pass.
 - The browser preview was not available for a visual product-card check. No desktop/mobile visual result is claimed.
 
+
+
+## Pharmacy staff catalogue uploads
+
+Implementation plan and live progress are tracked in [PRODUCT-UPLOAD-PLAN.md](PRODUCT-UPLOAD-PLAN.md). Staff uploads use the authenticated dashboard and the existing Google Apps Script / Google Sheet integration; image storage and publication require an updated, authorized Apps Script deployment. See the linked plan for behavior, data validation, category review, and rollout steps.
