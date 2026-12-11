@@ -26,16 +26,16 @@ Allow signed-in pharmacy staff to add products and photos without editing site f
 ## Implementation status
 
 - The repository implementation now includes Apps Script product endpoints, a dedicated staff product page with category review, a dashboard entry link, and both live catalogue renderers. Local browser verification has covered responsive layout with mocked authenticated API responses; live backend verification is still pending.
-- The identified Jopeem Apps Script project has been updated and its existing Web App deployment is now version 6. Static site publication and a real signed-in upload test remain pending. The public product endpoint is active but currently contains no uploaded products.
+- The identified Jopeem Apps Script project has been updated and its existing Web App deployment is now version 6. The static site was pushed as commit `0c725d6` and Vercel reported a ready production deployment; the new admin page and dashboard link were served by `jopeempharmacy.com`. A real signed-in upload test remains pending. The public product endpoint is active but currently contains no uploaded products.
 
 
 ## Implementation notes (2026-12-10)
 
-- dashboard.html loads the new product-upload.js and product-upload.css; the uploader injects itself into the existing authenticated staff dashboard after login.
+- The initial uploader was placed in `dashboard.html`; the owner then requested a separate page. The current implementation links from the signed-in dashboard to `admin-products.html`, which loads `product-upload.js` and `product-upload.css` and checks the existing staff session before showing the workspace.
 - Product upload supports name, optional label details, existing category/subcategory, one to five client-resized photos, and per-photo view labels. Known static product names are checked against their current category so staff can add images without creating a duplicate entry.
 - integration/google-apps-script-feedback.gs stores uploaded images in a Drive folder and product rows in the bound Products sheet. Chosen categories publish immediately; recommended categories remain private until assigned from the dashboard queue. Published data is returned by a public read-only endpoint.
 - Both the homepage and products page merge published records into the base Markdown catalog, retain current filter/search/cart behavior, and show multi-view photos with previous/next controls. Added details display alongside the product name.
-- Syntax checks passed for app.js, products.js, product-upload.js, dashboard.js, and the Apps Script source. Browser and live deployment review remains pending.
+- Syntax checks passed for app.js, products.js, product-upload.js, dashboard.js, and the Apps Script source. Responsive browser checks and read-only live endpoint checks are documented below; a signed-in upload remains untested.
 
 ## Rollout review (2026-12-11)
 
@@ -43,7 +43,7 @@ Allow signed-in pharmacy staff to add products and photos without editing site f
 - The dashboard upload panel initializes when an existing staff session displays the dashboard, as well as after a fresh login.
 - Confirmed the new uploader source is UTF-8; apparent garbled punctuation in one PowerShell output was a terminal decoding artifact, not file content.
 - Site JavaScript and Apps Script syntax checks pass; `git diff --check` reports no whitespace errors. The dedicated `Chrome-Customer-Debug` CDP endpoint was initially unavailable and then started using the approved separate profile. Follow `C:\Solomon\Projects\AgentWorkflow\BROWSER_AUTOMATION.md` for further browser checks.
-- The static site code has been committed locally but not pushed or published. The Apps Script editor project and its matching deployment are identified below.
+- The initial static site code was pushed and published. The Apps Script editor project and its matching deployment are identified below.
 - Owner requested a standalone, mobile-friendly product page linked from the main admin dashboard (2026-12-11). The dashboard remains the sign-in entry point. The product page must show a clear sign-in link when the session is absent or expired, and the original feedback dashboard must keep its existing reports and controls.
 - The dedicated Customer Chrome session was safely started with its separate profile and verified on CDP port 9222. Local mock-session screenshots are `plan/admin-products-1440.png`, `plan/admin-products-390.png`, `plan/admin-products-320.png`, and `plan/admin-dashboard-mobile.png`; the product page had no horizontal overflow at these widths, and the dashboard link was visible. These checks do not prove the live Google API works.
 - A separate signed-out task tab showed the access gate, kept the product workspace hidden, and linked back to `dashboard.html`. This checks the page's visible gate; server-side upload authorization still needs live verification after deployment.
@@ -51,3 +51,4 @@ Allow signed-in pharmacy staff to add products and photos without editing site f
 - The active Apps Script deployment is version 5 and its Web App URL exactly matches the endpoint embedded in `app.js`, `products.js`, `dashboard.js`, and `product-upload.js`. The deployment runs as the project owner and is accessible to anyone, which is required for public feedback and published product reads. Staff write actions still require the dashboard session token.
 - The updated `integration/google-apps-script-feedback.gs` source was saved to that project's `Code.gs`. With the owner's action-time approval, its existing Web App deployment was updated from version 5 to **version 6** on 2026-12-11; the URL stayed the same. No Google authorization prompt appeared during deployment. Drive access may still require owner authorization on first upload.
 - Read-only live check: `GET ?action=productsData` returned HTTP 200 with `success: true` and zero products. `GET ?action=reviewProducts` without a staff token returned HTTP 200 with `success: false` and `unauthorized: true`. A POST request to the review action timed out in PowerShell, so signed-in POST upload/review behavior is not yet verified. Do not claim the full staff upload journey is live until a signed-in test succeeds.
+- Live browser check in the dedicated profile: the new admin page showed the signed-out gate at 1440px and 390px without horizontal overflow. The public products page still rendered 171 Cosmetics products. This check found a 40px mobile header overflow caused by the language switcher; `products.css` now fits the brand, Gallery, Bag, and language controls at 390px and 320px. Local browser checks showed no document overflow at either width. The CSS correction must be published and rechecked on the live domain.
