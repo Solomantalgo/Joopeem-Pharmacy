@@ -49,6 +49,14 @@ const { chromium } = require('C:/Users/HP/AppData/Roaming/npm/node_modules/playw
       if (!reviewFits) throw new Error(`Review queue clipped at ${width}x${height}`);
       console.log(JSON.stringify({ width, height, review, steps }));
     }
+    const signedOut = await context.newPage();
+    try {
+      await signedOut.setViewportSize({ width: 320, height: 568 });
+      await signedOut.goto('http://127.0.0.1:8080/admin-products.html');
+      const bounds = await signedOut.evaluate(() => ({ width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight, gate: !document.querySelector('#product-access-gate').hidden }));
+      if (bounds.width > 320 || bounds.height > 568 || !bounds.gate) throw new Error(`Signed-out page overflow: ${JSON.stringify(bounds)}`);
+      console.log('signed-out', JSON.stringify(bounds));
+    } finally { await signedOut.close(); }
   } finally {
     await page.close();
     await browser.close();

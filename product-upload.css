@@ -152,3 +152,10 @@
   .upload-stage[data-step="2"] .staff-photo-card>img{height:60px}
   .product-admin-ready .staff-product-form input,.product-admin-ready .staff-product-form select{min-height:40px}
 }
+.product-admin-page:not(.product-admin-ready){min-height:100dvh;overflow-x:hidden}
+@media(max-width:760px){
+  .product-admin-page:not(.product-admin-ready){height:100dvh;overflow:hidden}
+  .product-admin-page:not(.product-admin-ready) .product-admin-shell{height:100dvh;display:flex;flex-direction:column;padding-bottom:12px}
+  .product-admin-page:not(.product-admin-ready) .product-admin-hero{display:none}
+  .product-admin-page:not(.product-admin-ready) .product-access-gate{width:100%;margin:auto;padding:20px}
+}
