@@ -29,12 +29,9 @@ const DASHBOARD_SESSION_SECONDS = 3600;
 const DASHBOARD_FAILED_LIMIT = 5;
 const DASHBOARD_COOLDOWN_SECONDS = 300;
 const PRODUCT_SHEET_NAME = 'Products';
-const PRODUCT_IMAGE_FOLDER_PROPERTY = 'JOPEEM_PRODUCT_IMAGE_FOLDER_ID';
 const PRODUCT_CATEGORIES = ['Cosmetics', 'Sundries', 'Diagnostics', 'Medical Devices'];
 const PRODUCT_HEADERS = ['Product ID', 'Created At', 'Name', 'Details', 'Category', 'Group', 'Images JSON', 'Status'];
 const PRODUCT_IMAGE_LIMIT = 5;
-const PRODUCT_IMAGE_BYTES_LIMIT = 1800000;
-const PRODUCT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 function doPost(e) {
   const params = e && e.parameter ? e.parameter : {};
@@ -45,6 +42,9 @@ function doPost(e) {
   }
   if (action === 'feedbackData') {
     return dashboardData_(params);
+  }
+  if (action === 'validateSession') {
+    return validateDashboardSession_(params.token) ? feedbackJson_({ success: true }) : unauthorizedProduct_();
   }
   if (action === 'logout') {
     return dashboardLogout_(params);
@@ -102,7 +102,7 @@ function addProduct_(params) {
     if (!name) throw new Error('Enter the product name.');
     if (!category && !recommendCategory) throw new Error('Choose a category or request a category recommendation.');
     if (!imageInputs.length || imageInputs.length > PRODUCT_IMAGE_LIMIT) throw new Error('Add between 1 and 5 product photos.');
-    if (JSON.stringify(payload).length > 12500000) throw new Error('The photos are too large. Choose smaller images and try again.');
+    if (JSON.stringify(payload).length > 10000) throw new Error('The product information is too large.');
 
     lock.waitLock(20000);
     const sheet = getProductSheet_();
@@ -122,21 +122,10 @@ function addProduct_(params) {
       }
     }
 
-    const folder = getProductImageFolder_();
-    const images = imageInputs.map(function(image, index) {
-      const mimeType = String(image.type || '').toLowerCase();
-      const base64 = String(image.data || '').replace(/^data:[^;]+;base64,/, '');
-      if (PRODUCT_IMAGE_TYPES.indexOf(mimeType) === -1) throw new Error('Use JPEG, PNG, or WebP photos.');
-      if (!base64 || base64.length > Math.ceil(PRODUCT_IMAGE_BYTES_LIMIT * 4 / 3)) throw new Error('Each photo must be 1.8 MB or smaller after preparation.');
-      const bytes = Utilities.base64Decode(base64);
-      if (bytes.length > PRODUCT_IMAGE_BYTES_LIMIT) throw new Error('Each photo must be 1.8 MB or smaller after preparation.');
-      if (!isValidProductImage_(bytes, mimeType)) throw new Error('The uploaded photo content does not match its image type. Please select a valid JPEG, PNG, or WebP photo.');
-      const label = cleanProductImageLabel_(image.label);
-      const extension = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
-      const blob = Utilities.newBlob(bytes, mimeType, 'product-' + Date.now() + '-' + (index + 1) + '.' + extension);
-      const file = folder.createFile(blob);
-      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      return { url: 'https://drive.google.com/uc?export=view&id=' + file.getId(), label: label };
+    const images = imageInputs.map(function(image) {
+      const url = String(image.url || '');
+      if (!/^\/assets\/images\/products\/uploads\/[a-f0-9-]{36}\.jpg$/.test(url)) throw new Error('Upload each photo to the site before saving the product.');
+      return { url: url, label: cleanProductImageLabel_(image.label) };
     });
 
     const isPending = recommendCategory;
@@ -222,21 +211,10 @@ function getProductSheet_() {
   return sheet;
 }
 
-function getProductImageFolder_() {
-  const properties = PropertiesService.getScriptProperties();
-  let id = properties.getProperty(PRODUCT_IMAGE_FOLDER_PROPERTY);
-  if (id) {
-    try { return DriveApp.getFolderById(id); } catch (error) { properties.deleteProperty(PRODUCT_IMAGE_FOLDER_PROPERTY); }
-  }
-  const folder = DriveApp.createFolder('Jopeem Pharmacy Product Photos');
-  properties.setProperty(PRODUCT_IMAGE_FOLDER_PROPERTY, folder.getId());
-  return folder;
-}
-
 function parseProductImages_(value) {
   try {
     const images = JSON.parse(String(value || '[]'));
-    return Array.isArray(images) ? images.filter(function(image) { return image && /^https:\/\/drive\.google\.com\/uc\?export=view&id=[\w-]+$/.test(String(image.url || '')); }) : [];
+    return Array.isArray(images) ? images.filter(function(image) { return image && /^\/assets\/images\/products\/uploads\/[a-f0-9-]{36}\.jpg$/.test(String(image.url || '')); }) : [];
   } catch (error) { return []; }
 }
 
@@ -244,13 +222,6 @@ function cleanProductImageLabel_(value) {
   const allowed = ['Front', 'Back', 'Side', 'Ingredients', 'Other'];
   const label = String(value || 'Front').trim();
   return allowed.indexOf(label) === -1 ? 'Other' : label;
-}
-
-function isValidProductImage_(bytes, mimeType) {
-  if (mimeType === 'image/jpeg') return bytes.length > 3 && bytes[0] === -1 && bytes[1] === -40 && bytes[bytes.length - 2] === -1 && bytes[bytes.length - 1] === -39;
-  if (mimeType === 'image/png') return bytes.length > 8 && bytes[0] === -119 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 && bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10;
-  if (mimeType === 'image/webp') return bytes.length > 12 && String.fromCharCode.apply(null, bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode.apply(null, bytes.slice(8, 12)) === 'WEBP';
-  return false;
 }
 
 function defaultProductGroup_(category) {
