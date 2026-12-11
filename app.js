@@ -74,7 +74,7 @@ function renderQuickAccess(){
   if(preferences.enabled!==true){area.hidden=true;return}
   const categories=Object.entries(preferences.categories).map(([key,value])=>({key,score:ageScore(value)})).filter(x=>x.score>.2).sort((a,b)=>b.score-a.score).slice(0,2);
   const groups=Object.entries(preferences.subgroups).map(([key,value])=>({key,category:value.category||'Sundries',score:ageScore(value)})).filter(x=>x.score>.2).sort((a,b)=>b.score-a.score).slice(0,2);
-  const recent=preferences.recentItems.slice(0,6),cards=[];
+  const recent=preferences.recentItems.filter(x=>Object.values(state.catalog[x.category]||{}).some(items=>items.some(item=>(typeof item==="string"?item:item?.name)===x.name&&hasCatalogImage(item)))).slice(0,6),cards=[];
   const icons={branch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>',category:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>',recent:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>'};
   const card=(icon,label,title,action,attrs)=>'<button type="button" class="quick-access-card" '+attrs+'><span class="quick-access-icon" aria-hidden="true">'+icon+'</span><span class="quick-access-card-copy"><small>'+label+'</small><b>'+title+'</b><span>'+action+'</span></span><i aria-hidden="true">→</i></button>';
   if(preferences.preferredBranch&&BRANCHES[preferences.preferredBranch])cards.push(card(icons.branch,'Your usual branch',escapeHtml(BRANCHES[preferences.preferredBranch].short),'Use this branch','data-quick-branch="'+escapeHtml(preferences.preferredBranch)+'"'));
@@ -281,7 +281,7 @@ function parseCatalog(md){
   });
 }
 function mergeLiveProducts(products){(products||[]).forEach(product=>{if(!state.catalog[product.category]||!product.name)return;let existingGroup='',existingIndex=-1;Object.entries(state.catalog[product.category]).some(([group,items])=>{const index=items.findIndex(item=>(typeof item==='string'?item:item?.name)===product.name);if(index>=0){existingGroup=group;existingIndex=index;return true}return false});const group=existingGroup||product.group||({'Cosmetics':'Skincare (Face & Body)','Sundries':'General Health & Miscellaneous','Diagnostics':'All Diagnostics','Medical Devices':'All Medical Devices'}[product.category]);if(!state.catalog[product.category][group])state.catalog[product.category][group]=[];const photos=Array.isArray(product.images)?product.images:[];if(existingIndex>=0){const old=state.catalog[product.category][existingGroup][existingIndex],previous=typeof old==='string'?{name:old}:old||{},oldImages=Array.isArray(previous.images)?previous.images:[],fallback=previous.image||previous.imageUrl||verifiedProductImages[product.name],merged=photos.concat(oldImages);if(fallback&&!merged.some(image=>image.url===fallback))merged.push({url:fallback,label:'Package'});state.catalog[product.category][existingGroup][existingIndex]={...previous,...product,group:existingGroup,images:merged,image:photos[0]?.url||fallback||previous.image||''}}else state.catalog[product.category][group].push({...product,images:photos,image:photos[0]?.url||''})})}
-async function loadCatalog(){try{const md=await fetch('assets/source-data.md').then(r=>{if(!r.ok)throw Error();return r.text()});parseCatalog(md);if($('#product-grid'))renderCatalog();try{const live=await fetch(`${FEEDBACK_ENDPOINT}?action=productsData`).then(r=>r.ok?r.json():null);if(live?.success&&Array.isArray(live.products)){mergeLiveProducts(live.products);if($('#product-grid'))renderCatalog()}}catch(e){console.warn('Live catalogue additions are temporarily unavailable.',e)}}catch(e){if($('#product-grid'))$('#product-grid').innerHTML='<p class="loading">Catalog preview needs a local web server. Please contact us on WhatsApp for availability.</p>'}}// Exact package matches for photographed additions; filenames are archived and served from plan/products/.
+async function loadCatalog(){try{const md=await fetch('assets/source-data.md').then(r=>{if(!r.ok)throw Error();return r.text()});parseCatalog(md);renderQuickAccess();if($('#product-grid'))renderCatalog();try{const live=await fetch(`${FEEDBACK_ENDPOINT}?action=productsData`).then(r=>r.ok?r.json():null);if(live?.success&&Array.isArray(live.products)){mergeLiveProducts(live.products);renderQuickAccess();if($('#product-grid'))renderCatalog()}}catch(e){console.warn('Live catalogue additions are temporarily unavailable.',e)}}catch(e){if($('#product-grid'))$('#product-grid').innerHTML='<p class="loading">Catalog preview needs a local web server. Please contact us on WhatsApp for availability.</p>'}}// Exact package matches for photographed additions; filenames are archived and served from plan/products/.
 const verifiedProductImages={
   "BioMan Food Supplement, 60 Tablets":"plan/products/1000360390.jpg.jpeg",
   "France Lait 1 Infant Formula, 0–6 Months, 900g":"plan/products/1000360394.jpg.jpeg",
@@ -354,12 +354,16 @@ const verifiedProductImages={
   "Blood Lancets, 100s":"plan/products/IMG-20261204-WA8249.jpg.jpeg",
   "ORAQUICK HIV Self-Test":"plan/products/IMG-20261204-WA9623.jpg.jpeg"
 };
+function hasCatalogImage(value){
+  const product=typeof value==="string"?{name:value}:value||{};
+  return Boolean(String(product.image||product.imageUrl||verifiedProductImages[product.name]||product.images?.[0]?.url||"").trim());
+}
 function categoryItems(){
   return Object.entries(state.catalog[state.category]||{}).flatMap(([group,items])=>items.map(item=>{
     const product=typeof item==="string"?{name:item}:item||{};
     const name=String(product.name||"");
     return {name,group,category:state.category,details:String(product.details||""),images:Array.isArray(product.images)?product.images:[],image:String(product.image||product.imageUrl||verifiedProductImages[name]||product.images?.[0]?.url||"").trim()};
-  })).filter(x=>(state.subgroup==="all"||x.group===state.subgroup)&&x.name.toLowerCase().includes(state.search.toLowerCase()));
+  })).filter(x=>x.image&&(state.subgroup==="all"||x.group===state.subgroup)&&x.name.toLowerCase().includes(state.search.toLowerCase()));
 }
 function displayCategory(cat){return cat==="Sundries"?"Health Essentials":cat}
 function categoryCardClass(cat){return {"Cosmetics":"product-cosmetics","Sundries":"product-health-essentials","Diagnostics":"product-diagnostics","Medical Devices":"product-medical-devices"}[cat]||"product-default"}
@@ -386,14 +390,13 @@ function productVisual(product){
 
 function renderCatalog(){
   if(!$('#product-grid'))return;
-  const groups=Object.keys(state.catalog[state.category]||{});
+  const groups=Object.keys(state.catalog[state.category]||{}).filter(group=>state.catalog[state.category][group].some(hasCatalogImage));
   const filter=$("#subgroup-filter");
   filter.innerHTML="<option value=\"all\">All</option>"+groups.map(g=>`<option value="${escapeHtml(g)}">${escapeHtml(displayGroup(g))}</option>`).join("");
   filter.value=state.subgroup;
   $("#subgroup-chips").innerHTML=[{value:"all",label:"All"},...groups.map(g=>({value:g,label:displayGroup(g)}))].map(x=>`<button type="button" data-subgroup="${encodeURIComponent(x.value)}" aria-pressed="${state.subgroup===x.value}">${escapeHtml(x.label)}</button>`).join("");
   $("#selected-category-title").textContent=displayCategory(state.category);
-  // categoryItems applies the current category, subgroup, and search first. Stable index tiebreaking keeps source order within each image/no-image group.
-  const items=categoryItems().map((item,index)=>({item,index})).sort((a,b)=>Number(Boolean(b.item.image))-Number(Boolean(a.item.image))||a.index-b.index).map(entry=>entry.item),shown=Math.min(state.limit,items.length);
+  const items=categoryItems(),shown=Math.min(state.limit,items.length);
   $("#result-count").textContent=items.length?`Showing ${shown} of ${items.length} products`:"No matching products";
   const grid=$("#product-grid");
   grid.innerHTML=items.length?items.slice(0,state.limit).map(x=>`<article class="product-card ${categoryCardClass(x.category)}">${productVisual(x)}<h3 title="${escapeHtml(x.name)}">${escapeHtml(x.name)}</h3>${x.details?`<small class="product-package-details">${escapeHtml(x.details)}</small>`:''}<small class="product-subgroup">${escapeHtml(displayGroup(x.group))}</small><button data-add="${encodeURIComponent(x.name)}" data-group="${encodeURIComponent(x.category)}">Add Product</button></article>`).join(""):`<div class="catalog-empty"><b>No matching products found.</b><p>Try another search or ask our pharmacy team to help confirm availability.</p><a class="button button-outline wa-link" href="#">Ask our pharmacy team</a></div>`;
