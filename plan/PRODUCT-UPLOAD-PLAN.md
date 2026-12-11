@@ -71,7 +71,7 @@ The owner requested that unpictured products remain in the source code but not a
 
 ## Viewport card upload flow (2026-12-11)
 
-- The owner deployed the updated Apps Script and requested an upload page with no page scrolling on desktop or mobile. The signed-in page now uses a viewport-sized workspace and a centered card. The former long form is four Back/Next views: package details, category, photos, and final review/upload.
+- The owner deployed the updated Apps Script and requested an upload page with no page scrolling on desktop or mobile. The signed-in page now uses a viewport-sized workspace and a centered card. The former long form is four Back/Next views: package details, category, photos, and final review/upload. A short card-turn transition conveys the change of view; reduced-motion preference disables it.
 - Staff can switch to the category review queue using a separate top control. Queue records appear one at a time with Previous/Next controls. Up to five selected photo previews also page one at a time; each keeps its own view label.
 - The signed-out access gate is centered within the mobile viewport and retains a direct sign-in link. No backend or product data behavior was changed by this interface work. Live upload with a real staff session and approved product remains to be checked.
 - Local dedicated Chrome checks with mocked Apps Script responses passed at 1440×900, 390×844, 375×667, 320×640, and 320×568. The document width and height matched the viewport on all four form views. Five selected photo views, photo paging, and a two-record review queue also fit at those sizes. The signed-out gate also fit 320×568. The test is `plan/qa-upload-viewport.cjs`. It does not prove the real image upload endpoint or Apps Script write path.
