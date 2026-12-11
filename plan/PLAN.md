@@ -271,3 +271,10 @@ Both `app.js` and `products.js` contain the same 70 exact product-to-image mappi
 ## Pharmacy staff catalogue uploads
 
 Implementation plan and live progress are tracked in [PRODUCT-UPLOAD-PLAN.md](PRODUCT-UPLOAD-PLAN.md). The owner clarified that uploaded photos must be stored with site images, not in Google Drive. The revised local implementation uses a staff-authenticated Vercel function to commit photos to `assets/images/products/uploads/`; Apps Script retains the product metadata and category queue only. The admin page now displays a real Jopeem Nyanama shelf photo and a clearer photo picker. Local responsive checks at 1440, 390, and 320 pixels showed no horizontal overflow. Release is pending a scoped GitHub Contents token in Vercel, Apps Script redeployment, and a real signed-in upload check. Do not publish only one half of the revised flow.
+
+### Product visibility decision (2026-12-11)
+
+- Show only products with an image in the public non-medicine catalogue. Keep all 528 names and category assignments in `assets/source-data.md` and the JavaScript catalogue data so staff uploads can later attach photos to existing names. Do not delete those records.
+- `products.js` and the retained `app.js` catalogue renderer now filter unpictured products before display, search, and result counts. Subcategory controls show only groups with pictured products. The homepage itself shows image-backed category links and medicine enquiries, not individual product cards.
+- Local browser check with the live upload endpoint mocked empty: Cosmetics 3, Sundries 47, Diagnostics 11, and Medical Devices 9 visible products (70 total), each with an image. Searching the known unpictured AICHUN serum returned zero products. See `plan/qa-photo-only.cjs`.
+- This visibility change is local and not published. Coordinate it with the pending site-hosted uploader rollout; once staff add a photo, the corresponding product becomes visible after metadata save and site deployment.
