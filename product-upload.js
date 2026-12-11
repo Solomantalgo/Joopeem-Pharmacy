@@ -13,7 +13,7 @@
     Object.entries(attrs).forEach(([key, value]) => {
       if (key === 'className') element.className = value;
       else if (key === 'text') element.textContent = value;
-      else if (key.startsWith('aria-') || key.startsWith('data-') || ['type', 'value', 'name', 'for', 'id', 'alt', 'src', 'accept', 'multiple', 'required'].includes(key)) element.setAttribute(key, value);
+      else if (key.startsWith('aria-') || key.startsWith('data-') || ['type', 'value', 'name', 'for', 'id', 'alt', 'src', 'accept', 'multiple', 'required', 'role'].includes(key)) element.setAttribute(key, value);
     });
     if (text) element.textContent = text;
     return element;
@@ -50,14 +50,99 @@
     const picker = node('div', { className: 'product-photo-picker' });
     picker.append(node('span', { className: 'product-photo-picker-icon', 'aria-hidden': 'true' }, '+'), node('strong', {}, 'Choose product photos'), node('small', {}, 'Start with the front. Add back, side or ingredients if useful.'), pickerInput);
     upload.querySelector('#staff-photo-preview').before(picker);
+    setupUploadStages(upload);
     const review = node('section', { id: 'staff-product-review', className: 'report-card product-review-card', 'aria-labelledby': 'staff-product-review-heading' });
     review.innerHTML = '<div class="recent-head"><div><p class="eyebrow">Staff review</p><h2 id="staff-product-review-heading">Category recommendations</h2></div><button id="staff-refresh-review" class="button outline" type="button">Refresh queue</button></div><p id="staff-product-review-status" class="form-status" role="status" hidden></p><div id="staff-product-review-list" class="staff-product-review-list"><p class="no-data">Loading recommendations…</p></div>';
     view.append(review);
     view.insertBefore(upload, review);
+    setupWorkspaceViews(view, upload, review);
     bindUpload(upload);
     loadProductTaxonomy(upload);
     bindReview(review);
     loadReview();
+  }
+  function setupUploadStages(panel) {
+    const form = panel.querySelector('#staff-product-form');
+    const byId = id => panel.querySelector(`#${id}`);
+    const stages = [
+      ['Package details', ['staff-product-name', 'staff-product-details']],
+      ['Choose a category', ['staff-product-category', 'staff-product-group']],
+      ['Package photos', ['staff-product-photos', 'staff-photo-preview']],
+      ['Check and upload', ['staff-product-status', 'staff-product-submit']]
+    ];
+    const stageNodes = stages.map(([title, ids], index) => {
+      const stage = node('div', { className: 'upload-stage', 'data-step': String(index) });
+      stage.append(node('h3', {}, title));
+      ids.forEach(id => {
+        const element = byId(id);
+        const label = element.id === 'staff-photo-preview' || element.id === 'staff-product-status' || element.id === 'staff-product-submit' ? null : form.querySelector(`label[for="${id}"]`);
+        if (label) stage.append(label);
+        stage.append(id === 'staff-product-photos' ? element.closest('.product-photo-picker') : element);
+      });
+      if (index === 1) stage.append(form.querySelector('.upload-help'));
+      if (index === 3) stage.insertBefore(node('div', { id: 'staff-product-summary', className: 'upload-summary' }), byId('staff-product-status'));
+      stage.hidden = index !== 0;
+      return stage;
+    });
+    const nav = node('div', { className: 'upload-stage-nav' });
+    const back = node('button', { type: 'button', className: 'button outline' }, 'Back');
+    const next = node('button', { type: 'button', className: 'button primary' }, 'Next');
+    const indicator = node('span', { className: 'upload-step-indicator', 'aria-live': 'polite' });
+    nav.append(back, indicator, next);
+    form.replaceChildren(...stageNodes, nav);
+    let current = 0;
+    const show = index => {
+      current = index;
+      stageNodes.forEach((stage, number) => { stage.hidden = number !== index; });
+      back.hidden = index === 0;
+      next.hidden = index === stageNodes.length - 1;
+      indicator.textContent = `${index + 1} of ${stageNodes.length}`;
+      panel.querySelector('.upload-progress-fill').style.width = `${((index + 1) / stageNodes.length) * 100}%`;
+      if (index === 3) {
+        const summary = byId('staff-product-summary');
+        summary.replaceChildren();
+        const values = [
+          ['Product', byId('staff-product-name').value.trim()],
+          ['Pack details', byId('staff-product-details').value.trim() || 'Not provided'],
+          ['Category', byId('staff-product-category').selectedOptions[0]?.textContent || 'Not selected'],
+          ['Photos', `${selectedFiles.length} selected`]
+        ];
+        values.forEach(([label, value]) => {
+          const row = node('div'); row.append(node('span', {}, label), node('strong', {}, value)); summary.append(row);
+        });
+      }
+    };
+    back.addEventListener('click', () => show(Math.max(0, current - 1)));
+    next.addEventListener('click', () => {
+      if (current === 0 && !byId('staff-product-name').reportValidity()) return;
+      if (current === 1 && !byId('staff-product-category').reportValidity()) return;
+      if (current === 2 && (!selectedFiles.length || selectedFiles.length > 5)) {
+        byId('staff-product-photos').reportValidity();
+        return;
+      }
+      show(Math.min(stageNodes.length - 1, current + 1));
+    });
+    const progress = node('div', { className: 'upload-progress', 'aria-hidden': 'true' });
+    progress.append(node('span', { className: 'upload-progress-fill' }));
+    form.before(progress);
+    panel.showUploadStep = show;
+    show(0);
+  }
+  function setupWorkspaceViews(view, upload, review) {
+    const tabs = node('div', { className: 'product-workspace-tabs', 'aria-label': 'Product workspace views' });
+    const addTab = node('button', { type: 'button', 'aria-pressed': 'true' }, 'Add product');
+    const reviewTab = node('button', { type: 'button', 'aria-pressed': 'false' }, 'Review queue');
+    const switchTo = showReview => {
+      upload.hidden = showReview;
+      review.hidden = !showReview;
+      addTab.setAttribute('aria-pressed', String(!showReview));
+      reviewTab.setAttribute('aria-pressed', String(showReview));
+    };
+    addTab.addEventListener('click', () => switchTo(false));
+    reviewTab.addEventListener('click', () => switchTo(true));
+    tabs.append(addTab, reviewTab);
+    view.insertBefore(tabs, upload);
+    switchTo(false);
   }
   async function loadProductTaxonomy(panel) {
     const categorySelect = panel.querySelector('#staff-product-category');
@@ -89,6 +174,7 @@
   }  function showPreviews() {
     const target = document.getElementById('staff-photo-preview');
     target.replaceChildren();
+    target.closest('.upload-stage')?.classList.toggle('has-photos', selectedFiles.length > 0);
     selectedFiles.forEach((file, index) => {
       const card = node('figure', { className: 'staff-photo-card' });
       const image = node('img', { alt: `Preview of ${file.name}` });
@@ -108,6 +194,26 @@
       card.append(image, controls);
       target.append(card);
     });
+    if (selectedFiles.length > 1) {
+      const cards = Array.from(target.querySelectorAll('.staff-photo-card'));
+      const pager = node('div', { className: 'photo-pager' });
+      const previous = node('button', { type: 'button', className: 'button outline' }, 'Previous photo');
+      const count = node('span', { 'aria-live': 'polite' });
+      const next = node('button', { type: 'button', className: 'button outline' }, 'Next photo');
+      let current = 0;
+      const show = index => {
+        current = index;
+        cards.forEach((card, number) => { card.hidden = number !== index; });
+        count.textContent = `${index + 1} of ${cards.length}`;
+        previous.disabled = index === 0;
+        next.disabled = index === cards.length - 1;
+      };
+      previous.addEventListener('click', () => show(current - 1));
+      next.addEventListener('click', () => show(current + 1));
+      pager.append(previous, count, next);
+      target.append(pager);
+      show(0);
+    }
   }
   function bindUpload(panel) {
     const form = panel.querySelector('#staff-product-form');
@@ -235,6 +341,28 @@
         .catch(error => { button.disabled = false; setStatus(panel.querySelector('#staff-product-review-status'), error.message || 'Could not publish this product.', 'error'); });
     });
   }
+  function pageReviewItems(target) {
+    const items = Array.from(target.querySelectorAll('.staff-review-item'));
+    target.querySelector('.review-pager')?.remove();
+    if (items.length < 2) return;
+    let current = 0;
+    const pager = node('div', { className: 'review-pager' });
+    const previous = node('button', { type: 'button', className: 'button outline' }, 'Previous');
+    const count = node('span', { 'aria-live': 'polite' });
+    const next = node('button', { type: 'button', className: 'button outline' }, 'Next');
+    const show = index => {
+      current = index;
+      items.forEach((item, number) => { item.hidden = number !== index; });
+      count.textContent = `${index + 1} of ${items.length}`;
+      previous.disabled = index === 0;
+      next.disabled = index === items.length - 1;
+    };
+    previous.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    pager.append(previous, count, next);
+    target.append(pager);
+    show(0);
+  }
   async function loadReview() {
     const target = document.getElementById('staff-product-review-list');
     const status = document.getElementById('staff-product-review-status');
@@ -258,6 +386,7 @@
         item.append(info, thumbs, select, button);
         target.append(item);
       });
+      pageReviewItems(target);
       setStatus(status, '');
     } catch (error) {
       setStatus(status, error.message || 'Could not load recommendations. Refresh to retry.', 'error');
@@ -278,6 +407,7 @@
       if (!result.success) throw new Error(result.message || 'Your staff session could not be verified.');
       gate.hidden = true;
       view.hidden = false;
+      document.body.classList.add('product-admin-ready');
       createPanel();
     } catch (error) {
       gate.querySelector('h2').textContent = 'Staff access could not be verified.';

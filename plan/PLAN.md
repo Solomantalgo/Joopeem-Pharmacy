@@ -272,6 +272,8 @@ Both `app.js` and `products.js` contain the same 70 exact product-to-image mappi
 
 Implementation plan and live progress are tracked in [PRODUCT-UPLOAD-PLAN.md](PRODUCT-UPLOAD-PLAN.md). The owner clarified that uploaded photos must be stored with site images, not in Google Drive. The revised local implementation uses a staff-authenticated Vercel function to commit photos to `assets/images/products/uploads/`; Apps Script retains the product metadata and category queue only. The admin page now displays a real Jopeem Nyanama shelf photo and a clearer photo picker. Local responsive checks at 1440, 390, and 320 pixels showed no horizontal overflow. Release is pending a scoped GitHub Contents token in Vercel, Apps Script redeployment, and a real signed-in upload check. Do not publish only one half of the revised flow.
 
+The owner subsequently configured the token and deployed Apps Script. On 2026-12-11 the staff product page was changed to a fixed viewport workspace with a four-view upload card, separate category review queue, and one-at-a-time photo previews. See the latest status and verification limits in `plan/PRODUCT-UPLOAD-PLAN.md` under “Viewport card upload flow.”
+
 ### Product visibility decision (2026-12-11)
 
 - Show only products with an image in the public non-medicine catalogue. Keep all 528 names and category assignments in `assets/source-data.md` and the JavaScript catalogue data so staff uploads can later attach photos to existing names. Do not delete those records.

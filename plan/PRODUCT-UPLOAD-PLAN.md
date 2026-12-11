@@ -68,3 +68,10 @@ Allow signed-in pharmacy staff to add products and photos without editing site f
 ## Photo-only public catalogue (2026-12-11)
 
 The owner requested that unpictured products remain in the source code but not appear publicly. Both catalogue renderers filter records lacking an image path before cards, search results, and result counts; empty subcategory choices are removed. The source Markdown and verified image maps remain intact. The photo-only display change is live as commit `1c5ff3b`. Browser checks on the live site showed 70 image-backed products across the four browsable categories; a known unpictured name returned zero results. Staff can still select an existing unpictured name in the uploader, and after its photo and metadata are published it can reappear on the site. Do not remove the underlying product name or classify an arbitrary stock image as its package photo.
+
+## Viewport card upload flow (2026-12-11)
+
+- The owner deployed the updated Apps Script and requested an upload page with no page scrolling on desktop or mobile. The signed-in page now uses a viewport-sized workspace and a centered card. The former long form is four Back/Next views: package details, category, photos, and final review/upload.
+- Staff can switch to the category review queue using a separate top control. Queue records appear one at a time with Previous/Next controls. Up to five selected photo previews also page one at a time; each keeps its own view label.
+- The signed-out access gate retains its own layout. No backend or product data behavior was changed by this interface work. Live upload with a real staff session and approved product remains to be checked.
+- Local dedicated Chrome checks with mocked Apps Script responses passed at 1440×900, 390×844, 375×667, 320×640, and 320×568. The document width and height matched the viewport on all four form views. Five selected photo views, photo paging, and a two-record review queue also fit at those sizes. The test is `plan/qa-upload-viewport.cjs`. It does not prove the real image upload endpoint or Apps Script write path.
