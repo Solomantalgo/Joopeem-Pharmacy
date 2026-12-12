@@ -20,7 +20,11 @@ async function github(path, method = 'GET', body) {
     },
     body: body ? JSON.stringify(body) : undefined
   });
-  if (!response.ok) throw new Error(`Repository update failed (${response.status}). Please retry.`);
+  if (!response.ok) {
+    let detail = '';
+    try { detail = String((await response.json()).message || ''); } catch (_) { /* Keep the upstream response private. */ }
+    throw new Error(`GitHub could not save the product photo (${response.status})${detail ? `: ${detail}` : ''}. Check the token's repository Contents write access and branch rules.`);
+  }
   return response.json();
 }
 
@@ -75,20 +79,28 @@ async function commitImages(images) {
   }
 }
 
-export default {
-  async fetch(request) {
-    if (request.method !== 'POST') return json({ success: false, message: 'Method not allowed.' }, 405);
-    if (!process.env.JOOPEEM_GITHUB_CONTENTS_TOKEN) return json({ success: false, message: 'Product photo publishing is not configured yet.' }, 503);
-    try {
-      const payload = await request.json();
-      if (!payload || typeof payload.token !== 'string' || payload.token.length < 20 || !(await validSession(payload.token))) {
-        return json({ success: false, unauthorized: true, message: 'Your staff session expired. Sign in again.' }, 401);
-      }
-      const images = validateImages(payload.images);
-      const uploaded = await commitImages(images);
-      return json({ success: true, images: uploaded });
-    } catch (error) {
-      return json({ success: false, message: error.message || 'Photos could not be saved. Please retry.' }, 400);
+export default async function handler(request, response) {
+  response.setHeader('Cache-Control', 'no-store');
+  if (request.method === 'OPTIONS') return response.status(204).end();
+  if (request.method !== 'POST') return response.status(405).json({ success: false, message: 'Method not allowed. Send a POST request.' });
+  if (!process.env.JOOPEEM_GITHUB_CONTENTS_TOKEN) return response.status(503).json({ success: false, message: 'Product photo publishing is not configured yet.' });
+  try {
+    let payload = request.body && typeof request.body === 'object' ? request.body : null;
+    if (!payload && typeof request.body === 'string') payload = JSON.parse(request.body);
+    if (!payload && typeof request.json === 'function') payload = await request.json();
+    if (!payload && typeof request[Symbol.asyncIterator] === 'function') {
+      let raw = '';
+      for await (const chunk of request) raw += chunk;
+      payload = raw ? JSON.parse(raw) : {};
     }
+    if (!payload || typeof payload !== 'object') payload = {};
+    if (!payload || typeof payload.token !== 'string' || payload.token.length < 20 || !(await validSession(payload.token))) {
+      return response.status(401).json({ success: false, unauthorized: true, message: 'Your staff session expired. Sign in again.' });
+    }
+    const images = validateImages(payload.images);
+    const uploaded = await commitImages(images);
+    return response.status(200).json({ success: true, images: uploaded });
+  } catch (error) {
+    return response.status(400).json({ success: false, message: error.message || 'Photos could not be saved. Please retry.' });
   }
-};
+}

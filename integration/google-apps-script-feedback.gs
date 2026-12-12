@@ -363,7 +363,19 @@ function validateDashboardSession_(token) {
   const cleanToken = String(token || '').trim();
   if (!cleanToken) return false;
 
-  const stored = PropertiesService.getScriptProperties().getProperty(DASHBOARD_SESSION_PREFIX + cleanToken);
+  let stored = PropertiesService.getScriptProperties().getProperty(DASHBOARD_SESSION_PREFIX + cleanToken);
+  if (!stored) {
+    // Keep already-issued one-hour sessions valid across the persistent-session rollout.
+    stored = CacheService.getScriptCache().get(DASHBOARD_SESSION_PREFIX + cleanToken);
+    if (stored) {
+      try {
+        const prior = JSON.parse(stored);
+        if (Number(prior.expiresAt) > Date.now()) {
+          PropertiesService.getScriptProperties().setProperty(DASHBOARD_SESSION_PREFIX + cleanToken, JSON.stringify({ createdAt: Date.now() }));
+        } else return false;
+      } catch (error) { return false; }
+    }
+  }
   if (!stored) return false;
 
   try {
