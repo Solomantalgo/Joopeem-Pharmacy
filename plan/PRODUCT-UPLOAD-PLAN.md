@@ -101,3 +101,9 @@ The owner requested that unpictured products remain in the source code but not a
 - `/api/remove-product-image` validates the input, calls Apps Script to remove the photo from product metadata, then deletes that specific uploaded file from the GitHub repository. If repository cleanup fails, the photo stays removed from the public catalogue and the staff page reports that cleanup needs follow-up. The Git history still retains prior commits. Original catalogue images can still appear for previously mapped products.
 - The Apps Script editor was updated and its existing Web App deployment moved from version 7 to version 9 on 2026-12-12 with the same URL. Version 9 includes the hidden-row reupload fix.
 - `plan/qa-admin-workspace.cjs` passed dashboard links and photo-library layout at 320px, 390px and 1280px with mocked staff data. `plan/qa-remove-api.mjs` passed the authorized metadata-then-file sequence and rejected a non-upload path. No real product photo was deleted during testing.
+
+## Staff page loading and review polish (2026-12-12)
+
+- Product and photo management pages now use a plain, consistent sign-in check message. When no saved session exists, the page clearly asks staff to sign in; failed checks explain the next step. The confusing "Opening the product workspace" wording has been removed.
+- Category recommendation cards now have distinct bordered surfaces, larger product thumbnails, and a styled empty state. The empty message means there are currently no products waiting for staff category assignment; it is not an error.
+- Photo library cards and image controls have more spacing, stronger grouping, and clearer hover feedback while retaining the responsive two-column desktop and one-column mobile layout.

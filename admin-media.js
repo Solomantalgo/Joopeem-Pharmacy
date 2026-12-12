@@ -58,5 +58,5 @@
   $('media-search').addEventListener('input', render);
   $('media-refresh').addEventListener('click', load);
   if (!token()) { $('media-gate').querySelector('h2').textContent = 'Sign in to manage product photos.'; return; }
-  script('validateSession').then(() => { $('media-gate').hidden = true; $('media-workspace').hidden = false; load(); }).catch(error => { $('media-gate').querySelector('h2').textContent = 'Staff access could not be verified.'; $('media-gate').querySelector('p').textContent = error.message; });
+  script('validateSession').then(() => { $('media-gate').hidden = true; $('media-workspace').hidden = false; load(); }).catch(error => { $('media-gate').querySelector('h2').textContent = 'We could not verify your sign-in'; $('media-gate').querySelector('p:not(.eyebrow)').textContent = `${error.message} Return to the staff dashboard, sign in again, and reopen this page.`; });
 })();
