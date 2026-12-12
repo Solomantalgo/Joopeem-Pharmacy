@@ -7,6 +7,7 @@
   let categoryGroups = {};
   let submitting = false;
   let uploadedPhotoReceipt = null;
+  function getStaffToken() { try { return localStorage.getItem('jopeem-dashboard-session') || sessionStorage.getItem('jopeem-dashboard-session') || ''; } catch (_) { return sessionStorage.getItem('jopeem-dashboard-session') || ''; } }
 
   const node = (tag, attrs = {}, text = '') => {
     const element = document.createElement(tag);
@@ -65,9 +66,9 @@
     const form = panel.querySelector('#staff-product-form');
     const byId = id => panel.querySelector(`#${id}`);
     const stages = [
+      ['Package photos', ['staff-product-photos', 'staff-photo-preview']],
       ['Package details', ['staff-product-name', 'staff-product-details']],
       ['Choose a category', ['staff-product-category', 'staff-product-group']],
-      ['Package photos', ['staff-product-photos', 'staff-photo-preview']],
       ['Check and upload', ['staff-product-status', 'staff-product-submit']]
     ];
     const stageNodes = stages.map(([title, ids], index) => {
@@ -114,12 +115,12 @@
     };
     back.addEventListener('click', () => show(Math.max(0, current - 1)));
     next.addEventListener('click', () => {
-      if (current === 0 && !byId('staff-product-name').reportValidity()) return;
-      if (current === 1 && !byId('staff-product-category').reportValidity()) return;
-      if (current === 2 && (!selectedFiles.length || selectedFiles.length > 5)) {
+      if (current === 0 && (!selectedFiles.length || selectedFiles.length > 5)) {
         byId('staff-product-photos').reportValidity();
         return;
       }
+      if (current === 1 && !byId('staff-product-name').reportValidity()) return;
+      if (current === 2 && !byId('staff-product-category').reportValidity()) return;
       show(Math.min(stageNodes.length - 1, current + 1));
     });
     const progress = node('div', { className: 'upload-progress', 'aria-hidden': 'true' });
@@ -244,7 +245,7 @@
       submit.disabled = true;
       setStatus(status, 'Preparing package photos...', 'sending');
       try {
-        const token = window.sessionStorage.getItem('jopeem-dashboard-session') || '';
+        const token = getStaffToken();
         if (!uploadedPhotoReceipt) {
           const prepared = await Promise.all(selectedFiles.map(async (file, index) => ({
             label: panel.querySelector(`#staff-photo-label-${index}`).value,
@@ -258,7 +259,7 @@
           label: panel.querySelector(`#staff-photo-label-${index}`).value
         }));
         setStatus(status, 'Saving product details...', 'sending');
-        const result = await api('addProduct', { token: window.sessionStorage.getItem('jopeem-dashboard-session') || '', product: JSON.stringify({
+        const result = await api('addProduct', { token: getStaffToken(), product: JSON.stringify({
           name,
           details: panel.querySelector('#staff-product-details').value.trim(),
           category,
@@ -286,6 +287,7 @@
       const source = new Image();
       const objectUrl = URL.createObjectURL(file);
       source.onload = () => {
+        if (!source.naturalWidth || !source.naturalHeight) { URL.revokeObjectURL(objectUrl); reject(new Error(`Could not decode ${file.name}. Choose a JPG, PNG or WebP photo.`)); return; }
         const scale = Math.min(1, 1600 / Math.max(source.naturalWidth, source.naturalHeight));
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(source.naturalWidth * scale));
@@ -323,7 +325,21 @@
         };
         encode();
       };
-      source.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('One selected file is not a readable image.')); };
+      source.onerror = async () => {
+        URL.revokeObjectURL(objectUrl);
+        if (typeof createImageBitmap === 'function') {
+          try {
+            const bitmap = await createImageBitmap(file);
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+            canvas.getContext('2d', { alpha: false }).drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+            const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.78));
+            if (blob && blob.size <= 560000) { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error(`Could not read ${file.name}.`)); reader.readAsDataURL(blob); return; }
+          } catch (_) { /* Report the unsupported format below. */ }
+        }
+        reject(new Error(`${file.name} is not a supported image. Use JPG, PNG or WebP; HEIC photos should be converted to JPG first.`));
+      };
       source.src = objectUrl;
     });
   }
@@ -336,7 +352,7 @@
       const category = row.querySelector('select').value;
       if (!category) return;
       button.disabled = true;
-      api('approveProduct', { token: window.sessionStorage.getItem('jopeem-dashboard-session') || '', productId: button.dataset.publishProduct, category })
+      api('approveProduct', { token: getStaffToken(), productId: button.dataset.publishProduct, category })
         .then(result => { if (!result.success) throw new Error(result.message || 'Could not publish this product.'); setStatus(panel.querySelector('#staff-product-review-status'), 'Product category saved and item published.', 'success'); loadReview(); })
         .catch(error => { button.disabled = false; setStatus(panel.querySelector('#staff-product-review-status'), error.message || 'Could not publish this product.', 'error'); });
     });
@@ -366,10 +382,10 @@
   async function loadReview() {
     const target = document.getElementById('staff-product-review-list');
     const status = document.getElementById('staff-product-review-status');
-    if (!target || !window.sessionStorage.getItem('jopeem-dashboard-session')) return;
+    if (!target || !getStaffToken()) return;
     setStatus(status, 'Loading recommendations…', 'sending');
     try {
-      const result = await api('reviewProducts', { token: window.sessionStorage.getItem('jopeem-dashboard-session') || '' });
+      const result = await api('reviewProducts', { token: getStaffToken() });
       if (!result.success) throw new Error(result.message || 'Unable to load recommendations.');
       target.replaceChildren();
       if (!result.products.length) target.append(node('p', { className: 'no-data' }, 'No products are waiting for a category recommendation.'));
@@ -396,7 +412,7 @@
     const gate = document.getElementById('product-access-gate');
     const view = document.getElementById('product-workspace');
     if (!gate || !view) return;
-    const token = window.sessionStorage.getItem('jopeem-dashboard-session') || '';
+    const token = getStaffToken();
     if (!token) {
       gate.querySelector('h2').textContent = 'Sign in to manage products.';
       gate.querySelector('p:not(.eyebrow)').textContent = 'Use the staff dashboard to sign in, then return to this page.';
@@ -415,7 +431,8 @@
     }
   }
   document.getElementById('product-admin-logout')?.addEventListener('click', async () => {
-    const token = window.sessionStorage.getItem('jopeem-dashboard-session') || '';
+    const token = getStaffToken();
+    window.localStorage.removeItem('jopeem-dashboard-session');
     window.sessionStorage.removeItem('jopeem-dashboard-session');
     if (token) { try { await api('logout', { token }); } catch (error) { console.warn('Staff logout could not reach the server.', error); } }
     window.location.href = 'dashboard.html';

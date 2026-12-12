@@ -25,7 +25,6 @@ const FEEDBACK_BRANCHES = [
 ];
 const DASHBOARD_SESSION_PREFIX = 'jopeem_dashboard_session_';
 const DASHBOARD_FAILED_PREFIX = 'jopeem_dashboard_failed_';
-const DASHBOARD_SESSION_SECONDS = 3600;
 const DASHBOARD_FAILED_LIMIT = 5;
 const DASHBOARD_COOLDOWN_SECONDS = 300;
 const PRODUCT_SHEET_NAME = 'Products';
@@ -318,10 +317,9 @@ function dashboardLogin_(params) {
   cache.remove(failedKey);
 
   const token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
-  cache.put(
+  PropertiesService.getScriptProperties().setProperty(
     DASHBOARD_SESSION_PREFIX + token,
-    JSON.stringify({ expiresAt: now + DASHBOARD_SESSION_SECONDS * 1000 }),
-    DASHBOARD_SESSION_SECONDS
+    JSON.stringify({ createdAt: now })
   );
 
   return feedbackJson_({
@@ -356,6 +354,7 @@ function dashboardLogout_(params) {
   const token = String(params.token || '').trim();
   if (token) {
     CacheService.getScriptCache().remove(DASHBOARD_SESSION_PREFIX + token);
+    PropertiesService.getScriptProperties().deleteProperty(DASHBOARD_SESSION_PREFIX + token);
   }
   return feedbackJson_({ success: true });
 }
@@ -364,13 +363,12 @@ function validateDashboardSession_(token) {
   const cleanToken = String(token || '').trim();
   if (!cleanToken) return false;
 
-  const stored = CacheService.getScriptCache()
-    .get(DASHBOARD_SESSION_PREFIX + cleanToken);
+  const stored = PropertiesService.getScriptProperties().getProperty(DASHBOARD_SESSION_PREFIX + cleanToken);
   if (!stored) return false;
 
   try {
-    const session = JSON.parse(stored);
-    return Number(session.expiresAt) > Date.now();
+    JSON.parse(stored);
+    return true;
   } catch (error) {
     return false;
   }
