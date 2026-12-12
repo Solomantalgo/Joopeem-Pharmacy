@@ -158,7 +158,7 @@
     reviewTab.addEventListener('click', () => switchTo(true));
     tabs.append(addTab, reviewTab);
     view.insertBefore(tabs, upload);
-    switchTo(false);
+    switchTo(window.location.hash === '#review');
   }
   async function loadProductTaxonomy(panel) {
     const categorySelect = panel.querySelector('#staff-product-category');

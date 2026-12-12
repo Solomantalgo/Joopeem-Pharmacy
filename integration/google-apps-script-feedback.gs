@@ -57,6 +57,12 @@ function doPost(e) {
   if (action === 'approveProduct') {
     return approveProduct_(params);
   }
+  if (action === 'manageProducts') {
+    return manageProducts_(params);
+  }
+  if (action === 'removeProductImage') {
+    return removeProductImage_(params);
+  }
 
   return saveFeedback_(params);
 }
@@ -108,7 +114,7 @@ function addProduct_(params) {
     const rows = sheet.getDataRange().getValues();
     const normalizedName = normalizeProductName_(name);
     const existingIndex = rows.findIndex(function(row, index) {
-      return index > 0 && normalizeProductName_(row[2]) === normalizedName && String(row[7] || '') !== 'rejected';
+      return index > 0 && normalizeProductName_(row[2]) === normalizedName && ['published', 'pending'].indexOf(String(row[7] || '')) !== -1;
     });
     if (existingIndex > 0) {
       const existing = rows[existingIndex];
@@ -161,6 +167,53 @@ function reviewProducts_(params) {
   } catch (error) {
     console.error(error);
     return feedbackJson_({ success: false, message: 'Unable to load category recommendations.' });
+  }
+}
+
+function manageProducts_(params) {
+  if (!validateDashboardSession_(params.token)) return unauthorizedProduct_();
+  try {
+    const sheet = getProductSheet_();
+    const products = sheet.getDataRange().getValues().slice(1).filter(function(row) {
+      return ['published', 'pending'].indexOf(String(row[7] || '')) !== -1 && parseProductImages_(row[6]).length > 0;
+    }).map(function(row) {
+      return {
+        id: String(row[0]), name: String(row[2]), details: String(row[3] || ''),
+        category: String(row[4] || ''), status: String(row[7]), images: parseProductImages_(row[6])
+      };
+    });
+    return feedbackJson_({ success: true, products: products });
+  } catch (error) {
+    console.error(error);
+    return feedbackJson_({ success: false, message: 'Unable to load uploaded products.' });
+  }
+}
+
+function removeProductImage_(params) {
+  if (!validateDashboardSession_(params.token)) return unauthorizedProduct_();
+  const id = String(params.productId || '').trim();
+  const url = String(params.imageUrl || '').trim();
+  if (!id || !/^\/assets\/images\/products\/uploads\/[a-f0-9-]{36}\.jpg$/.test(url)) {
+    return feedbackJson_({ success: false, message: 'Choose a valid uploaded photo.' });
+  }
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const sheet = getProductSheet_();
+    const rows = sheet.getDataRange().getValues();
+    const index = rows.findIndex(function(row, i) { return i > 0 && String(row[0]) === id; });
+    if (index < 1) return feedbackJson_({ success: false, message: 'Product not found. Refresh and try again.' });
+    const images = parseProductImages_(rows[index][6]);
+    const remaining = images.filter(function(image) { return image.url !== url; });
+    if (remaining.length === images.length) return feedbackJson_({ success: false, message: 'Photo no longer belongs to this product. Refresh and try again.' });
+    const status = remaining.length ? String(rows[index][7]) : 'hidden';
+    sheet.getRange(index + 1, 7, 1, 2).setValues([[JSON.stringify(remaining), status]]);
+    return feedbackJson_({ success: true, removedUrl: url, hidden: status === 'hidden', remaining: remaining.length });
+  } catch (error) {
+    console.error(error);
+    return feedbackJson_({ success: false, message: 'Unable to remove this photo. Please retry.' });
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
   }
 }
 
