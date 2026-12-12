@@ -274,6 +274,10 @@ Implementation plan and live progress are tracked in [PRODUCT-UPLOAD-PLAN.md](PR
 
 The owner subsequently configured the token and deployed Apps Script. On 2026-12-11 the staff product page was changed to a fixed viewport workspace with a four-view upload card, separate category review queue, and one-at-a-time photo previews. See the latest status and verification limits in `plan/PRODUCT-UPLOAD-PLAN.md` under “Viewport card upload flow.”
 
+### Main staff dashboard refinement (2026-12-12)
+
+The feedback dashboard now uses a green hero with an authentic Jopeem shelf image, clearer product/refresh/logout actions, raised summary cards, and more legible report sections. The mobile layout puts product management first, keeps summary cards in two columns when space permits, and adapts feedback filters to narrow screens. The login card uses the Jopeem logo. Dashboard data and controls remain the same; this is a presentation change.
+
 ### Product visibility decision (2026-12-11)
 
 - Show only products with an image in the public non-medicine catalogue. Keep all 528 names and category assignments in `assets/source-data.md` and the JavaScript catalogue data so staff uploads can later attach photos to existing names. Do not delete those records.

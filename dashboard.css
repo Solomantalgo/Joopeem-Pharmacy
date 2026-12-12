@@ -6,3 +6,42 @@
 .admin-product-link{gap:8px;background:var(--deep);color:#fff;text-decoration:none}
 .admin-product-link:hover{background:#0d3826}
 @media(max-width:760px){.actions .admin-product-link{flex:1.25;gap:4px;padding-inline:9px;white-space:nowrap}}
+
+/* Staff dashboard visual system */
+body:has(.dashboard-view:not([hidden])){background:linear-gradient(180deg,#edf4ea 0,#f5f7f1 400px)}
+.dashboard-view{--panel-border:#dfe9df}
+.dashboard-view .dashboard-header{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:290px;overflow:hidden;margin:0 0 0;padding:clamp(24px,4vw,42px);border-radius:27px;background:linear-gradient(100deg,#103d2c 0%,#174f34 52%,#245b3b 100%);box-shadow:0 24px 55px #173a2130}
+.dashboard-view .dashboard-header:after{content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:43%;background:linear-gradient(90deg,#174f34,#174f3480 35%,#174f3420),url('plan/gallery/gallery-cosmetics-shelves-original.jpg') center/cover no-repeat;opacity:.58}
+.dashboard-view .dashboard-header>div:first-child{position:relative;z-index:1;max-width:650px}
+.dashboard-view .dashboard-header .eyebrow{display:flex;align-items:center;gap:9px;color:#a3e59e}
+.dashboard-view .dashboard-header .eyebrow:before{content:"";width:19px;height:2px;background:#8bdc8a}
+.dashboard-view .dashboard-header h1{color:#fff;font-size:clamp(2.4rem,5.2vw,4.1rem);line-height:1.04}
+.dashboard-view .dashboard-header .intro{max-width:460px;color:#deece1;font-size:14px;line-height:1.65}
+.dashboard-view .dashboard-header .actions{position:relative;z-index:1;justify-content:flex-end;align-items:center;max-width:425px;margin-left:auto}
+.dashboard-view .dashboard-header .actions .button{min-height:43px;padding:10px 16px;border:1px solid #ffffff33;box-shadow:0 4px 16px #05201219;white-space:nowrap}
+.dashboard-view .dashboard-header .admin-product-link{background:#fff;color:#174f34}
+.dashboard-view .dashboard-header .admin-product-link:hover{background:#e9f7e6}
+.dashboard-view .dashboard-header .outline{background:#ffffff1c;color:#fff}
+.dashboard-view .dashboard-header .quiet{background:transparent;color:#dbeadf}
+.dashboard-view .dashboard-header .button:hover{transform:translateY(-2px)}
+.dashboard-view .summary-grid{position:relative;z-index:2;gap:13px;margin:-30px 16px 14px}
+.dashboard-view .summary-card{position:relative;min-height:125px;overflow:hidden;padding:20px 22px;border:1px solid var(--panel-border);border-radius:17px;background:#fff;box-shadow:0 14px 32px #173a2113}
+.dashboard-view .summary-card:before{content:"";position:absolute;top:0;left:0;width:100%;height:4px;background:linear-gradient(90deg,#174f34,#91d071)}
+.dashboard-view .summary-card:nth-child(3):before{background:linear-gradient(90deg,#cfaa45,#ecd88c)}
+.dashboard-view .summary-card.low:before{background:linear-gradient(90deg,#b96f42,#e5ba8b)}
+.dashboard-view .summary-card small{font-size:11px;letter-spacing:.02em}
+.dashboard-view .summary-card strong{margin-top:13px;color:#123f2d;font-size:clamp(1.8rem,3vw,2.4rem);line-height:1}
+.dashboard-view .report-card{border-color:var(--panel-border);border-radius:19px;box-shadow:0 9px 28px #173a210c}
+.dashboard-view .report-card h2{margin-bottom:14px;font-size:clamp(1.35rem,2vw,1.8rem)}
+.dashboard-view .recent{padding:clamp(20px,3vw,30px)}
+.dashboard-view .recent-head{align-items:center;padding-bottom:16px;border-bottom:1px solid #e8eee7}
+.dashboard-view .filters select{border-color:#d5e4d3;border-radius:11px;background:#f9fcf8;color:#174f34;font-weight:700}
+.dashboard-view .table-wrap th{background:#f8fbf7;color:#507059;letter-spacing:.07em}
+.dashboard-view .table-wrap td{border-color:#edf2ec}
+.dashboard-view .bar-track{background:#edf5ea}
+.dashboard-view .bar-fill{border-radius:99px;background:linear-gradient(90deg,#174f34,#70bd60)}
+.dashboard-view .branch-report{background:linear-gradient(140deg,#fbfdf9,#f4faf2);border-color:#deebdb}
+.login-panel .brand-mark{border:1px solid #dce8d8;border-radius:13px;background:#fff url('assets/JOPEEM_logo-compressed.jpg') center/contain no-repeat;color:transparent;box-shadow:0 7px 18px #173a2118}
+@media(max-width:900px){.dashboard-view .dashboard-header{display:block;min-height:0}.dashboard-view .dashboard-header .actions{justify-content:flex-start;max-width:none;margin:24px 0 0}.dashboard-view .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.dashboard-view .dashboard-header{padding:25px 22px 23px;border-radius:21px}.dashboard-view .dashboard-header:after{width:65%;opacity:.3}.dashboard-view .dashboard-header h1{font-size:clamp(2rem,8vw,3.1rem)}.dashboard-view .dashboard-header .intro{font-size:12px;line-height:1.5}.dashboard-view .dashboard-header .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}.dashboard-view .dashboard-header .actions .admin-product-link{grid-column:1/-1;min-height:46px}.dashboard-view .dashboard-header .actions .button{width:100%;margin:0;padding:9px 11px;font-size:11px}.dashboard-view .summary-grid{gap:9px;margin:-12px 8px 12px}.dashboard-view .summary-card{min-height:105px;padding:15px;border-radius:14px}.dashboard-view .summary-card strong{margin-top:10px;font-size:28px}.dashboard-view .recent{padding:17px}.dashboard-view .recent-head{align-items:stretch}.dashboard-view .filters{grid-template-columns:1fr 1fr;gap:8px}.dashboard-view .filters label{font-size:10px}.dashboard-view .filters select{min-width:0;padding:9px 7px;font-size:11px}.dashboard-view .feedback-card{border-color:#e1ebe0;background:#fbfdfa}}
+@media(max-width:360px){.dashboard-view .filters{grid-template-columns:1fr}.dashboard-view .dashboard-header .actions{grid-template-columns:1fr}.dashboard-view .dashboard-header .actions .admin-product-link{grid-column:auto}}
