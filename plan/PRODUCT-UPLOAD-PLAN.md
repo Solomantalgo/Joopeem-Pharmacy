@@ -86,3 +86,9 @@ The owner requested that unpictured products remain in the source code but not a
 - Owner requested a deliberate, branded product photo step with an **Add another photo** action for successive image selection and custom category dropdowns matching the main site's green treatment.
 - The photo picker now appends newly selected files to the current set up to five, prepares the combined selection, and keeps the per-image view labels and paging. Category and subcategory use keyboard accessible custom listboxes synchronized with the underlying form values.
 - Restyled the upload card, photo picker and selection controls with the catalogue palette. Production deployment and real staff upload verification are pending.
+
+## Upload regression correction (2026-12-12)
+
+- The Add another photo button was accidentally discarded when the form was rebuilt into four stages. Upload initialization then stopped while attaching its click listener, leaving the file input change handler unbound. This caused the missing preview and blocked Next action reported by the owner.
+- Keep the add button inside the photo stage after its preview, and show preparation/validation messages on that stage. When photos are selected, hide the initial picker and its redundant label so the preview, photo paging, add button, and Next action fit the card.
+- On narrow screens, keep the admin brand, Products indicator, and Log out button aligned in a single header row. The targeted browser regression check in `plan/qa-upload-regression.cjs` confirms first preview, Next, adding a second photo, photo controls, and no header overflow at 320px, 390px, and 1280px using a mocked staff session. It does not submit a product or prove the live upload endpoint.

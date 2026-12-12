@@ -91,6 +91,10 @@
         if (label) stage.append(label);
         stage.append(id === 'staff-product-photos' ? element.closest('.product-photo-picker') : element);
       });
+      if (index === 0) {
+        stage.append(form.querySelector('.add-another-photo'));
+        stage.append(node('p', { id: 'staff-photo-status', className: 'form-status', role: 'status', hidden: true }));
+      }
       if (index === 2) stage.append(form.querySelector('.upload-help'));
       if (index === 3) stage.insertBefore(node('div', { id: 'staff-product-summary', className: 'upload-summary' }), byId('staff-product-status'));
       stage.hidden = index !== 0;
@@ -127,7 +131,7 @@
     back.addEventListener('click', () => show(Math.max(0, current - 1)));
     next.addEventListener('click', () => {
       if (current === 0 && !panel.dataset.photosReady) {
-        setStatus(byId('staff-product-status'), 'Choose photos and wait for their previews to finish before continuing.', 'error');
+        setStatus(byId('staff-photo-status'), 'Choose photos and wait for their previews to finish before continuing.', 'error');
         show(0); return;
       }
       if (current === 1 && !byId('staff-product-name').reportValidity()) return;
@@ -282,6 +286,7 @@
     const form = panel.querySelector('#staff-product-form');
     const input = panel.querySelector('#staff-product-photos');
     const status = panel.querySelector('#staff-product-status');
+    const photoStatus = panel.querySelector('#staff-photo-status');
     const submit = panel.querySelector('#staff-product-submit');
     panel.querySelector('.add-another-photo').addEventListener('click', () => { appendNextPhoto = true; input.click(); });
     input.addEventListener('change', () => {
@@ -294,14 +299,14 @@
       if (selectedFiles.length > 5) {
         selectedFiles = [];
         input.value = '';
-        setStatus(status, 'Choose no more than five product photos.', 'error');
-      } else setStatus(status, selectedFiles.length ? 'Preparing photo previews…' : '');
+        setStatus(photoStatus, 'Choose no more than five product photos.', 'error');
+      } else setStatus(photoStatus, selectedFiles.length ? 'Preparing photo previews…' : '');
       showPreviews();
       if (!selectedFiles.length || selectedFiles.length > 5) return;
       Promise.all(selectedFiles.map(prepareImage)).then(() => {
         panel.dataset.photosReady = 'true';
-        setStatus(status, 'Photos ready. Continue to product details.', 'success');
-      }).catch(error => setStatus(status, error.message || 'A selected photo could not be prepared.', 'error'));
+        setStatus(photoStatus, 'Photos ready. Continue to product details.', 'success');
+      }).catch(error => setStatus(photoStatus, error.message || 'A selected photo could not be prepared.', 'error'));
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
