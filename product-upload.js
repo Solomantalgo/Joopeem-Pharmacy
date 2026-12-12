@@ -7,6 +7,7 @@
   let categoryGroups = {};
   let submitting = false;
   let uploadedPhotoReceipt = null;
+  let appendNextPhoto = false;
   function getStaffToken() { try { return localStorage.getItem('jopeem-dashboard-session') || sessionStorage.getItem('jopeem-dashboard-session') || ''; } catch (_) { return sessionStorage.getItem('jopeem-dashboard-session') || ''; } }
 
   const node = (tag, attrs = {}, text = '') => {
@@ -58,6 +59,9 @@
     const picker = node('div', { className: 'product-photo-picker' });
     picker.append(node('span', { className: 'product-photo-picker-icon', 'aria-hidden': 'true' }, '+'), node('strong', {}, 'Choose product photos'), node('small', {}, 'Start with the front. Add back, side or ingredients if useful.'), pickerInput);
     upload.querySelector('#staff-photo-preview').before(picker);
+    const addPhoto = node('button', { type: 'button', className: 'add-another-photo' }, '+ Add another photo');
+    picker.after(addPhoto);
+    addPhoto.hidden = true;
     setupUploadStages(upload);
     const review = node('section', { id: 'staff-product-review', className: 'report-card product-review-card', 'aria-labelledby': 'staff-product-review-heading' });
     review.innerHTML = '<div class="recent-head"><div><p class="eyebrow">Staff review</p><h2 id="staff-product-review-heading">Category recommendations</h2></div><button id="staff-refresh-review" class="button outline" type="button">Refresh queue</button></div><p id="staff-product-review-status" class="form-status" role="status" hidden></p><div id="staff-product-review-list" class="staff-product-review-list"><p class="no-data">Loading recommendations…</p></div>';
@@ -87,7 +91,7 @@
         if (label) stage.append(label);
         stage.append(id === 'staff-product-photos' ? element.closest('.product-photo-picker') : element);
       });
-      if (index === 1) stage.append(form.querySelector('.upload-help'));
+      if (index === 2) stage.append(form.querySelector('.upload-help'));
       if (index === 3) stage.insertBefore(node('div', { id: 'staff-product-summary', className: 'upload-summary' }), byId('staff-product-status'));
       stage.hidden = index !== 0;
       return stage;
@@ -127,7 +131,7 @@
         show(0); return;
       }
       if (current === 1 && !byId('staff-product-name').reportValidity()) return;
-      if (current === 2 && !byId('staff-product-category').reportValidity()) return;
+      if (current === 2 && !byId('staff-product-category').value) { setStatus(byId('staff-product-status'), 'Choose a category or ask staff for a recommendation.', 'error'); return; }
       show(Math.min(stageNodes.length - 1, current + 1));
     });
     const progress = node('div', { className: 'upload-progress', 'aria-hidden': 'true' });
@@ -179,6 +183,10 @@
     };
     categorySelect.addEventListener('change', updateGroups);
     updateGroups();
+    makeCatalogueSelect(categorySelect, 'Choose a category');
+    makeCatalogueSelect(groupSelect, 'Choose a subcategory');
+    categorySelect.addEventListener('change', () => refreshCatalogueSelect(groupSelect));
+    groupSelect.addEventListener('change', () => refreshCatalogueSelect(groupSelect));
   }  function showPreviews() {
     const target = document.getElementById('staff-photo-preview');
     target.replaceChildren();
@@ -222,14 +230,65 @@
       target.append(pager);
       show(0);
     }
+    const addPhoto = document.querySelector('.add-another-photo');
+    if (addPhoto) addPhoto.hidden = selectedFiles.length === 0 || selectedFiles.length >= 5;
+  }
+  function makeCatalogueSelect(select, placeholder) {
+    if (!select || select.dataset.customized) return;
+    select.dataset.customized = 'true';
+    select.classList.add('catalogue-native-select');
+    select.required = false;
+    const wrapper = node('div', { className: 'catalogue-select-wrap' });
+    const trigger = node('button', { type: 'button', className: 'catalogue-select-trigger', 'aria-haspopup': 'listbox', 'aria-expanded': 'false' });
+    const title = node('span', { className: 'catalogue-select-value' }, placeholder);
+    trigger.append(title, node('span', { className: 'catalogue-select-chevron', 'aria-hidden': 'true' }, '⌄'));
+    const menu = node('div', { className: 'catalogue-select-menu', role: 'listbox', 'aria-label': placeholder });
+    menu.hidden = true;
+    wrapper.append(trigger, menu);
+    select.after(wrapper);
+    const close = () => { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+    trigger.addEventListener('click', () => { menu.hidden = !menu.hidden; trigger.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) menu.querySelector('[role=option]:not([disabled])')?.focus(); });
+    menu.addEventListener('click', event => {
+      const option = event.target.closest('[data-value]');
+      if (!option) return;
+      select.value = option.dataset.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      refreshCatalogueSelect(select); close(); trigger.focus();
+    });
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { close(); trigger.focus(); }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault(); const options = Array.from(menu.querySelectorAll('[role=option]:not([disabled])'));
+        const index = options.indexOf(document.activeElement); options[(index + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length]?.focus();
+      }
+    });
+    wrapper._select = select; wrapper._trigger = trigger; wrapper._menu = menu; wrapper._placeholder = placeholder;
+    refreshCatalogueSelect(select);
+  }
+  function refreshCatalogueSelect(select) {
+    const wrapper = select?.nextElementSibling;
+    if (!wrapper?.classList.contains('catalogue-select-wrap')) return;
+    const current = Array.from(select.options).find(option => option.value === select.value);
+    wrapper._trigger.querySelector('.catalogue-select-value').textContent = current?.textContent || wrapper._placeholder;
+    wrapper._menu.replaceChildren();
+    Array.from(select.options).forEach(option => {
+      if (option.disabled && !option.value) return;
+      const item = node('button', { type: 'button', role: 'option', 'aria-selected': String(option.value === select.value), 'data-value': option.value }, option.textContent);
+      wrapper._menu.append(item);
+    });
+    wrapper._trigger.disabled = select.disabled;
   }
   function bindUpload(panel) {
     const form = panel.querySelector('#staff-product-form');
     const input = panel.querySelector('#staff-product-photos');
     const status = panel.querySelector('#staff-product-status');
     const submit = panel.querySelector('#staff-product-submit');
+    panel.querySelector('.add-another-photo').addEventListener('click', () => { appendNextPhoto = true; input.click(); });
     input.addEventListener('change', () => {
-      selectedFiles = Array.from(input.files || []);
+      const incoming = Array.from(input.files || []);
+      selectedFiles = appendNextPhoto ? [...selectedFiles, ...incoming] : incoming;
+      appendNextPhoto = false;
+      input.value = '';
       uploadedPhotoReceipt = null;
       delete panel.dataset.photosReady;
       if (selectedFiles.length > 5) {

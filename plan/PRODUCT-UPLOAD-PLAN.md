@@ -75,3 +75,14 @@ The owner requested that unpictured products remain in the source code but not a
 - Staff can switch to the category review queue using a separate top control. Queue records appear one at a time with Previous/Next controls. Up to five selected photo previews also page one at a time; each keeps its own view label.
 - The signed-out access gate is centered within the mobile viewport and retains a direct sign-in link. No backend or product data behavior was changed by this interface work. Live upload with a real staff session and approved product remains to be checked.
 - Local dedicated Chrome checks with mocked Apps Script responses passed at 1440×900, 390×844, 375×667, 320×640, and 320×568. The document width and height matched the viewport on all four form views. Five selected photo views, photo paging, and a two-record review queue also fit at those sizes. The signed-out gate also fit 320×568. The test is `plan/qa-upload-viewport.cjs`. It does not prove the real image upload endpoint or Apps Script write path.
+
+## Mobile photo decode feedback (2026-12-12)
+
+- The owner reported a `.jpg` file rejected as unreadable only at final submit. Photo files are now prepared immediately after selection, and the staff member sees a filename-specific error on the photo step before entering product details. The Continue action requires photo preparation to finish successfully. Upload still prepares all selected files together and supports up to five views.
+- This surfaces genuinely mislabeled or unsupported phone image formats early. The conversion path supports browser-decodable JPG, PNG, and WebP; a HEIC file renamed with a `.jpg` suffix still requires conversion by the phone or a supported image codec.
+
+## Upload flow visual refinement (2026-12-12)
+
+- Owner requested a deliberate, branded product photo step with an **Add another photo** action for successive image selection and custom category dropdowns matching the main site's green treatment.
+- The photo picker now appends newly selected files to the current set up to five, prepares the combined selection, and keeps the per-image view labels and paging. Category and subcategory use keyboard accessible custom listboxes synchronized with the underlying form values.
+- Restyled the upload card, photo picker and selection controls with the catalogue palette. Production deployment and real staff upload verification are pending.
