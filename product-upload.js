@@ -37,7 +37,14 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token, images })
     });
-    const result = await response.json();
+    let result;
+    try { result = await response.json(); }
+    catch (_) {
+      if (response.status === 405 || window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+        throw new Error('Product photo uploads need the live Jopeem site or Vercel development server. This local static preview does not run the upload API.');
+      }
+      throw new Error(`The photo service returned an unreadable response (${response.status}). Refresh and retry.`);
+    }
     if (!response.ok || !result.success || !Array.isArray(result.images)) throw new Error(result.message || 'Photos could not be saved to the site. Please retry.');
     return result.images;
   }
@@ -115,9 +122,9 @@
     };
     back.addEventListener('click', () => show(Math.max(0, current - 1)));
     next.addEventListener('click', () => {
-      if (current === 0 && (!selectedFiles.length || selectedFiles.length > 5)) {
-        byId('staff-product-photos').reportValidity();
-        return;
+      if (current === 0 && !panel.dataset.photosReady) {
+        setStatus(byId('staff-product-status'), 'Choose photos and wait for their previews to finish before continuing.', 'error');
+        show(0); return;
       }
       if (current === 1 && !byId('staff-product-name').reportValidity()) return;
       if (current === 2 && !byId('staff-product-category').reportValidity()) return;
@@ -224,12 +231,18 @@
     input.addEventListener('change', () => {
       selectedFiles = Array.from(input.files || []);
       uploadedPhotoReceipt = null;
+      delete panel.dataset.photosReady;
       if (selectedFiles.length > 5) {
         selectedFiles = [];
         input.value = '';
         setStatus(status, 'Choose no more than five product photos.', 'error');
-      } else setStatus(status, '');
+      } else setStatus(status, selectedFiles.length ? 'Preparing photo previews…' : '');
       showPreviews();
+      if (!selectedFiles.length || selectedFiles.length > 5) return;
+      Promise.all(selectedFiles.map(prepareImage)).then(() => {
+        panel.dataset.photosReady = 'true';
+        setStatus(status, 'Photos ready. Continue to product details.', 'success');
+      }).catch(error => setStatus(status, error.message || 'A selected photo could not be prepared.', 'error'));
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -247,10 +260,7 @@
       try {
         const token = getStaffToken();
         if (!uploadedPhotoReceipt) {
-          const prepared = await Promise.all(selectedFiles.map(async (file, index) => ({
-            label: panel.querySelector(`#staff-photo-label-${index}`).value,
-            data: await prepareImage(file)
-          })));
+          const prepared = await Promise.all(selectedFiles.map(async (file, index) => ({ label: panel.querySelector(`#staff-photo-label-${index}`).value, data: await prepareImage(file) })));
           setStatus(status, 'Saving photos to the website...', 'sending');
           uploadedPhotoReceipt = await uploadPhotos(token, prepared);
         }
