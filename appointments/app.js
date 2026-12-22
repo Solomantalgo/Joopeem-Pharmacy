@@ -49,7 +49,7 @@
     hours.forEach((hour, index) => {
       const available = !(selected.toDateString() === now.toDateString() && hour <= now.getHours() + 1) && (selected.getDate() + selected.getMonth() + index) % 4 !== 0 && !state.requests.some(request => request.date === state.date && request.time === timeLabel(hour));
       const button = document.createElement('button'); button.type = 'button'; button.className = 'time-option'; button.textContent = timeLabel(hour);
-      button.disabled = !available; button.title = available ? 'Available sample slot' : 'Unavailable sample slot'; button.setAttribute('aria-label', timeLabel(hour) + (available ? ' available' : ' unavailable'));
+      button.disabled = !available; button.title = available ? 'Available appointment time' : 'Unavailable appointment time'; button.setAttribute('aria-label', timeLabel(hour) + (available ? ' available' : ' unavailable'));
       if (state.time === timeLabel(hour) && available) button.classList.add('selected');
       button.addEventListener('click', () => { state.time = timeLabel(hour); box.querySelectorAll('button').forEach(item => item.classList.remove('selected')); button.classList.add('selected'); clearError(); });
       box.append(button);
@@ -82,10 +82,10 @@
   function renderRequests() {
     const box = $('#appointment-list'); box.replaceChildren();
     if (!state.requests.length) {
-      const empty = document.createElement('div'); empty.className = 'empty-card'; empty.innerHTML = '<h2>No sample requests yet</h2><p>Complete the appointment request to see how a patient activity view could work.</p>';
+      const empty = document.createElement('div'); empty.className = 'empty-card'; empty.innerHTML = '<h2>No appointment requests yet</h2><p>Your requests will appear here after you choose a service and time.</p>';
       const button = document.createElement('button'); button.type = 'button'; button.className = 'next'; button.textContent = 'Request a visit'; button.style.marginTop = '20px'; button.addEventListener('click', () => showView('request')); empty.append(button); box.append(empty); return;
     }
-    state.requests.forEach(data => { const card = document.createElement('article'); card.className = 'appointment-card'; const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = 'DEMO · NOT SENT'; const title = document.createElement('strong'); title.textContent = data.service; const detail = document.createElement('p'); detail.textContent = formatDate(data.date) + ' at ' + data.time + ' · ' + data.name; card.append(badge, title, detail); box.append(card); });
+    state.requests.forEach(data => { const card = document.createElement('article'); card.className = 'appointment-card'; const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = 'AWAITING CONFIRMATION'; const title = document.createElement('strong'); title.textContent = data.service; const detail = document.createElement('p'); detail.textContent = formatDate(data.date) + ' at ' + data.time + ' · ' + data.name; card.append(badge, title, detail); box.append(card); });
   }
   tabs.forEach(tab => tab.addEventListener('click', () => showView(tab.dataset.view)));
   $('#next').addEventListener('click', () => { if (validStep()) showStep(state.step + 1); });
@@ -95,5 +95,16 @@
   $('#view-appointments').addEventListener('click', () => showView('appointments'));
   $('#help-start').addEventListener('click', () => showView('request'));
   $('#menu-button').addEventListener('click', () => { const open = $('#nav').classList.toggle('open'); $('#menu-button').setAttribute('aria-expanded', String(open)); });
+  $('#language-toggle').addEventListener('click', () => { const open = !$('#language-menu').hidden; $('#language-menu').hidden = open; $('#language-toggle').setAttribute('aria-expanded', String(!open)); });
+  $('#language-menu').addEventListener('click', event => { const option = event.target.closest('[data-language]'); if (!option) return; $('#language-current').textContent = option.dataset.language.toUpperCase(); $('#language-menu').querySelectorAll('[data-language]').forEach(item => item.setAttribute('aria-checked', String(item === option))); $('#language-menu').hidden = true; $('#language-toggle').setAttribute('aria-expanded', 'false'); });
+  function updateBranchStatus() {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Kampala', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const hour = Number(parts.find(part => part.type === 'hour').value), minute = Number(parts.find(part => part.type === 'minute').value);
+    const open = hour * 60 + minute >= 420;
+    const status = document.querySelector('[data-notice-status]'), dot = document.querySelector('[data-notice-dot]');
+    if (status) status.textContent = open ? 'Open now · Closes at 12 Midnight' : 'Closed · Opens at 7:00 AM';
+    if (dot) dot.classList.toggle('is-closed', !open);
+  }
+  updateBranchStatus(); setInterval(updateBranchStatus, 60_000);
   renderDates();
 })();

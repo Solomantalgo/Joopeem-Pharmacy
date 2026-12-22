@@ -1,32 +1,35 @@
-# Appointment request demo
+# Appointment showcase route
 
-## Purpose
+## Product intent
 
-Create a shareable demonstration of a clinic appointment request experience at `/appointments`. It is a portfolio example for a prospect, not a Jopeem Pharmacy service. Keep it separate from Jopeem navigation, product pages, and customer flows. Provide a link back to the Jopeem home page.
+Build a shareable appointment request showcase at `/appointments` for client presentations. Keep it out of the main Jopeem site's navigation. The page must feel like an extension of Jopeem's real site and provide working interactions, while appointment submissions remain front-end only until a clinic backend is connected. Do not mention the showcase or simulation in the patient-facing booking flow.
 
-## Experience
+## Design and navigation
 
-Current chosen visual direction: photo-led option 3, with Jopeem's actual navigation structure and the polished Nyanama exterior as the large side image. Use the real Jopeem counter consultation photo for the general option. The skin, eye and ENT card photos are generated concept assets in `appointments/assets/`; do not imply those people work at Jopeem.
+- Reuse Jopeem's current top branch notice, brand, six-link navigation, language control, checkout control, and mobile menu. Match the source site's layout, styling, and labels. Make the navigation sticky.
+- Keep the branch visibly identified as Nyanama Trading Centre. The branch status reflects Nyanama hours (7:00 AM to midnight, Africa/Kampala); provide the existing pharmacy phone link.
+- Route nav items back to their matching Jopeem site sections, product page, and gallery. Do not add an appointment link to the main site.
+- Use the approved polished Nyanama storefront photo in its natural aspect ratio inside a framed panel. Show the whole sign and entrance; do not use a tall cover crop. Keep the caption explicit that this is the Nyanama branch.
+- Use the real Jopeem counter consultation photo for general check-ups. Generated skin, eye, and ENT images are illustrative service photos and must not imply the pictured people are Jopeem staff.
+- Keep the appointment workspace focused on Request a visit, My appointments, and How it works. There is no need for profile, prescription, or notification tabs.
 
-The demo workspace has three functional tabs: Request a visit, My appointments, and How it works. Omit prescriptions, profile and notifications because this demonstration has no accounts or backend. My appointments shows requests completed during the current page session only and clearly marks them as unsent.
+## Booking behavior
 
-Availability is simulated. Show selectable open dates over the next three weeks; omit Sundays and the sample January 1/December 25 closures. Show available and unavailable times, exclude the 13:00 lunch hour, limit Saturday to 09:00–12:00, and block elapsed times today. Selection is a preference, not a reservation. All dates, slots and closures are sample data rather than Jopeem's real schedule.
+- Guide visitors through care selection, date and time, contact details, review, and confirmation with clear progress and validation.
+- Provide selectable dates across the next three weeks. Exclude Sundays and the listed holiday closures. Do not show the 1:00 PM lunch break. Saturday appointments end at noon. Disable elapsed slots for today and visually distinguish available from unavailable times.
+- Keep sample availability and requests in browser memory only; do not transmit names, phone numbers, notes, or appointment details. The confirmation is a presentation state, not a real booking.
+- Keep patient-facing copy polished and direct. Avoid “demo,” “sample,” “preview,” “not sent,” or similar disclaimers in the booking flow and patient tabs.
 
-- Present the page as a **demo** by Solomantalgo Web Design, with neutral clinic branding that does not claim to be the prospect's live booking system. The header includes Jopeem's real logo and a compact Jopeem navigation for routing back to the main site and its existing sections.
-- Guide visitors through service, preferred date and time, contact details, review, and confirmation.
-- Include check-up, skin, eye, ENT, and other consultation options, reflecting the services mentioned in the prospect conversation without using their name or logo.
-- Use a responsive, polished interface with clear progress, labels, validation, keyboard access, and a concise mobile layout. Prefer the real Jopeem logo and custom inline SVGs over decorative unicode glyphs; use a restrained green palette and card treatment consistent with the main site.
-- Make the request interactive entirely in the browser. Do not transmit or store names, phone numbers, or appointment details. The success state must say clearly that the request was simulated and nothing was sent.
-- Allow the visitor to start again. Route back to the Jopeem site through the Jopeem navigation; avoid a separate competing return-to-site button.
+## Responsive and accessibility requirements
 
-## Technical approach
+- Support desktop, tablet, and narrow phone widths without horizontal page overflow.
+- Keep the sticky Jopeem header usable at small widths, with navigation available through the mobile menu.
+- Preserve visible focus styles, labelled controls, keyboard navigation, readable contrast, and reduced-motion support.
 
-- Add `appointments/index.html` plus local CSS and JS. Vercel serves the directory at `/appointments`.
-- Keep all demo assets self-contained. Do not add an appointments link to the main site.
-- Use client-side required field and future-date validation; avoid server APIs and third-party form services.
+## Review checklist
 
-## Review points
-
-- Confirm `/appointments` resolves on the deployed site.
-- Confirm the form can move forward and back, catches missing details, and ends in an explicitly simulated confirmation.
-- Check desktop and mobile layouts and ensure no unintended link appears on Jopeem pages.
+- Check the local route at desktop and narrow mobile widths; confirm no horizontal overflow.
+- Confirm the whole pharmacy storefront sign and entrance remain visible in the side panel and its mobile layout.
+- Confirm the header matches Jopeem's current navigation and remains visible while scrolling.
+- Walk through validation, available/unavailable dates and times, back/forward controls, the confirmation, and the My appointments tab.
+- Confirm the main Jopeem site still has no appointment link.
