@@ -13,6 +13,8 @@ Build a shareable appointment request showcase at `/appointments` for client pre
 - Use the real Jopeem counter consultation photo for general check-ups. Generated skin, eye, and ENT images are illustrative service photos and must not imply the pictured people are Jopeem staff.
 - Keep the appointment workspace focused on Request a visit, My appointments, and How it works. There is no need for profile, prescription, or notification tabs.
 - On wide screens, keep the left appointment navigation and storefront panel sticky below the Jopeem header so the booking content scrolls between them. On phones, place the three appointment tabs in a fixed bottom navigation bar and leave content clearance for it.
+- On phones, show the Nyanama storefront card at the top of the request flow, before the booking form. Keep the desktop side panel hidden there so the photo is not repeated below the form.
+- Keep the footer in the page flow as a small branded signoff card with a link back to Jopeem. The fixed mobile tab bar should have its own clear space without stretching a dark footer block.
 
 ## Booking behavior
 
