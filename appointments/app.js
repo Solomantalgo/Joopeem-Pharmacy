@@ -1,57 +1,99 @@
 (() => {
-  const form = document.getElementById('appointment-form');
-  const steps = [...document.querySelectorAll('.step')];
-  const error = document.getElementById('form-error');
-  const back = document.getElementById('back');
-  const next = document.getElementById('next');
-  const submit = document.getElementById('submit');
-  const date = document.getElementById('visit-date');
-  let current = 0;
-  const localToday = () => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; };
-  date.min = localToday();
-  function show(index) {
-    current = index;
-    steps.forEach((step, i) => { step.hidden = i !== index; });
-    document.getElementById('step-number').textContent = String(index + 1).padStart(2, '0');
-    document.getElementById('progress-fill').style.width = `${(index + 1) * 25}%`;
-    back.hidden = index === 0;
-    next.hidden = index === 3;
-    submit.hidden = index !== 3;
-    error.hidden = true;
-    if (index === 3) review();
-    document.querySelector('.booking-heading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const $ = selector => document.querySelector(selector);
+  const form = $('#appointment-form'), steps = [...document.querySelectorAll('.step')];
+  const tabs = [...document.querySelectorAll('.portal-tab')];
+  const state = { step: 0, date: '', time: '', requests: [] };
+  const dayKey = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  const dayFromKey = key => new Date(key + 'T12:00:00');
+  const formatDate = key => dayFromKey(key).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const closed = date => date.getDay() === 0 || ['01-01', '12-25'].includes(dayKey(date).slice(5));
+  const timeLabel = hour => String(hour).padStart(2, '0') + ':00';
+  const error = $('#form-error');
+  const setError = (message, target) => { error.textContent = message; error.hidden = false; target?.focus(); return false; };
+  const clearError = () => { error.hidden = true; error.textContent = ''; };
+  function showView(name) {
+    tabs.forEach(tab => { const active = tab.dataset.view === name; tab.classList.toggle('active', active); active ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current'); });
+    document.querySelectorAll('.view').forEach(view => { view.hidden = view.id !== name + '-view'; });
+    if (name === 'appointments') renderRequests();
+    $('#workspace').scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
-  function fail(message, target) { error.textContent = message; error.hidden = false; target?.focus(); return false; }
-  function validStep() {
-    if (current === 0 && !form.querySelector('[name="service"]:checked')) return fail('Choose the type of care you need.', form.querySelector('[name="service"]'));
-    if (current === 1) {
-      if (!date.value || date.value < localToday()) return fail('Choose a future date for your visit.', date);
-      if (!document.getElementById('visit-time').value) return fail('Choose a preferred time of day.', document.getElementById('visit-time'));
+  function renderDates() {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const dates = [];
+    for (let offset = 0; offset < 28 && dates.length < 18; offset++) {
+      const candidate = new Date(today); candidate.setDate(today.getDate() + offset);
+      if (!closed(candidate)) dates.push(candidate);
     }
-    if (current === 2) {
-      const name = document.getElementById('patient-name');
-      const phone = document.getElementById('patient-phone');
-      if (name.value.trim().length < 2) return fail('Enter your full name.', name);
-      if (phone.value.replace(/\D/g, '').length < 7) return fail('Enter a phone number with at least seven digits.', phone);
+    const box = $('#date-options'); box.replaceChildren();
+    dates.forEach(candidate => {
+      const key = dayKey(candidate), button = document.createElement('button');
+      button.type = 'button'; button.className = 'date-option';
+      button.setAttribute('aria-label', formatDate(key));
+      button.innerHTML = '<small></small><strong></strong><small></small>';
+      button.children[0].textContent = candidate.toLocaleDateString(undefined, { weekday: 'short' });
+      button.children[1].textContent = String(candidate.getDate());
+      button.children[2].textContent = candidate.toLocaleDateString(undefined, { month: 'short' });
+      button.addEventListener('click', () => { state.date = key; state.time = ''; box.querySelectorAll('button').forEach(item => item.classList.remove('selected')); button.classList.add('selected'); renderTimes(); clearError(); });
+      box.append(button);
+    });
+    if (!dates.some(d => dayKey(d) === state.date)) { state.date = ''; state.time = ''; }
+    else box.querySelector('[aria-label="' + formatDate(state.date) + '"]')?.classList.add('selected');
+    renderTimes();
+  }
+  function renderTimes() {
+    const box = $('#time-options'); box.replaceChildren();
+    if (!state.date) { const p = document.createElement('p'); p.className = 'helper'; p.textContent = 'Choose a day to see its time slots.'; box.append(p); return; }
+    const selected = dayFromKey(state.date);
+    const hours = selected.getDay() === 6 ? [9, 10, 11, 12] : [9, 10, 11, 12, 14, 15, 16];
+    const now = new Date();
+    hours.forEach((hour, index) => {
+      const available = !(selected.toDateString() === now.toDateString() && hour <= now.getHours() + 1) && (selected.getDate() + selected.getMonth() + index) % 4 !== 0 && !state.requests.some(request => request.date === state.date && request.time === timeLabel(hour));
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'time-option'; button.textContent = timeLabel(hour);
+      button.disabled = !available; button.title = available ? 'Available sample slot' : 'Unavailable sample slot'; button.setAttribute('aria-label', timeLabel(hour) + (available ? ' available' : ' unavailable'));
+      if (state.time === timeLabel(hour) && available) button.classList.add('selected');
+      button.addEventListener('click', () => { state.time = timeLabel(hour); box.querySelectorAll('button').forEach(item => item.classList.remove('selected')); button.classList.add('selected'); clearError(); });
+      box.append(button);
+    });
+    if (!box.querySelector('.selected')) state.time = '';
+  }
+  function showStep(index) {
+    state.step = index; steps.forEach((step, i) => { step.hidden = i !== index; });
+    document.querySelectorAll('.step-dot').forEach((dot, i) => { dot.classList.toggle('is-active', i === index); dot.classList.toggle('is-done', i < index); });
+    $('#back').hidden = index === 0; $('#next').hidden = index === 3; $('#submit').hidden = index !== 3;
+    clearError(); if (index === 1) renderDates(); if (index === 3) renderReview();
+    $('#booking').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function validStep() {
+    if (state.step === 0 && !form.querySelector('[name="service"]:checked')) return setError('Choose a service to continue.', form.querySelector('[name="service"]'));
+    if (state.step === 1 && (!state.date || !state.time)) return setError('Choose an available day and time.', $('#date-options'));
+    if (state.step === 2) {
+      if ($('#patient-name').value.trim().length < 2) return setError('Enter your full name.', $('#patient-name'));
+      if ($('#patient-phone').value.replace(/\D/g, '').length < 7) return setError('Enter a phone number with at least seven digits.', $('#patient-phone'));
     }
     return true;
   }
-  function review() {
-    const values = [
-      ['Care', form.querySelector('[name="service"]:checked')?.value || ''],
-      ['Preferred date', new Date(`${date.value}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })],
-      ['Preferred time', document.getElementById('visit-time').value],
-      ['Name', document.getElementById('patient-name').value.trim()],
-      ['Phone', document.getElementById('patient-phone').value.trim()]
-    ];
-    const note = document.getElementById('patient-note').value.trim();
-    if (note) values.push(['Note', note]);
-    const list = document.getElementById('review-list');
-    list.replaceChildren();
-    values.forEach(([label, value]) => { const row = document.createElement('div'); const dt = document.createElement('dt'); const dd = document.createElement('dd'); dt.textContent = label; dd.textContent = value; row.append(dt, dd); list.append(row); });
+  function values() { return { service: form.querySelector('[name="service"]:checked')?.value || '', date: state.date, time: state.time, name: $('#patient-name').value.trim(), phone: $('#patient-phone').value.trim(), note: $('#patient-note').value.trim() }; }
+  function renderReview() {
+    const data = values(), entries = [['Service', data.service], ['Date', formatDate(data.date)], ['Time', data.time], ['Name', data.name], ['Phone', data.phone]];
+    if (data.note) entries.push(['Note', data.note]);
+    const list = $('#review-list'); list.replaceChildren();
+    entries.forEach(([key, value]) => { const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = key; dd.textContent = value; row.append(dt, dd); list.append(row); });
   }
-  next.addEventListener('click', () => { if (validStep()) show(current + 1); });
-  back.addEventListener('click', () => show(current - 1));
-  form.addEventListener('submit', event => { event.preventDefault(); if (!validStep()) return; form.hidden = true; document.querySelector('.progress').hidden = true; document.querySelector('.booking-heading').hidden = true; document.getElementById('confirmation').hidden = false; document.getElementById('confirmation').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-  document.getElementById('restart').addEventListener('click', () => { form.reset(); date.min = localToday(); form.hidden = false; document.querySelector('.progress').hidden = false; document.querySelector('.booking-heading').hidden = false; document.getElementById('confirmation').hidden = true; show(0); });
+  function renderRequests() {
+    const box = $('#appointment-list'); box.replaceChildren();
+    if (!state.requests.length) {
+      const empty = document.createElement('div'); empty.className = 'empty-card'; empty.innerHTML = '<h2>No sample requests yet</h2><p>Complete the appointment request to see how a patient activity view could work.</p>';
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'next'; button.textContent = 'Request a visit'; button.style.marginTop = '20px'; button.addEventListener('click', () => showView('request')); empty.append(button); box.append(empty); return;
+    }
+    state.requests.forEach(data => { const card = document.createElement('article'); card.className = 'appointment-card'; const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = 'DEMO · NOT SENT'; const title = document.createElement('strong'); title.textContent = data.service; const detail = document.createElement('p'); detail.textContent = formatDate(data.date) + ' at ' + data.time + ' · ' + data.name; card.append(badge, title, detail); box.append(card); });
+  }
+  tabs.forEach(tab => tab.addEventListener('click', () => showView(tab.dataset.view)));
+  $('#next').addEventListener('click', () => { if (validStep()) showStep(state.step + 1); });
+  $('#back').addEventListener('click', () => showStep(state.step - 1));
+  form.addEventListener('submit', event => { event.preventDefault(); if (!validStep()) return; state.requests.unshift(values()); form.hidden = true; $('.stepper').hidden = true; $('#confirmation').hidden = false; $('#booking').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#restart').addEventListener('click', () => { form.reset(); state.date = ''; state.time = ''; form.hidden = false; $('.stepper').hidden = false; $('#confirmation').hidden = true; showView('request'); showStep(0); });
+  $('#view-appointments').addEventListener('click', () => showView('appointments'));
+  $('#help-start').addEventListener('click', () => showView('request'));
+  $('#menu-button').addEventListener('click', () => { const open = $('#nav').classList.toggle('open'); $('#menu-button').setAttribute('aria-expanded', String(open)); });
+  renderDates();
 })();

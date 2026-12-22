@@ -6,6 +6,12 @@ Create a shareable demonstration of a clinic appointment request experience at `
 
 ## Experience
 
+Current chosen visual direction: photo-led option 3, with Jopeem's actual navigation structure and the polished Nyanama exterior as the large side image. Use the real Jopeem counter consultation photo for the general option. The skin, eye and ENT card photos are generated concept assets in `appointments/assets/`; do not imply those people work at Jopeem.
+
+The demo workspace has three functional tabs: Request a visit, My appointments, and How it works. Omit prescriptions, profile and notifications because this demonstration has no accounts or backend. My appointments shows requests completed during the current page session only and clearly marks them as unsent.
+
+Availability is simulated. Show selectable open dates over the next three weeks; omit Sundays and the sample January 1/December 25 closures. Show available and unavailable times, exclude the 13:00 lunch hour, limit Saturday to 09:00–12:00, and block elapsed times today. Selection is a preference, not a reservation. All dates, slots and closures are sample data rather than Jopeem's real schedule.
+
 - Present the page as a **demo** by Solomantalgo Web Design, with neutral clinic branding that does not claim to be the prospect's live booking system. The header includes Jopeem's real logo and a compact Jopeem navigation for routing back to the main site and its existing sections.
 - Guide visitors through service, preferred date and time, contact details, review, and confirmation.
 - Include check-up, skin, eye, ENT, and other consultation options, reflecting the services mentioned in the prospect conversation without using their name or logo.
