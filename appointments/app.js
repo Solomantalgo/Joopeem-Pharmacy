@@ -103,7 +103,8 @@
     const hour = Number(parts.find(part => part.type === 'hour').value), minute = Number(parts.find(part => part.type === 'minute').value);
     const open = hour * 60 + minute >= 420;
     const status = document.querySelector('[data-notice-status]'), dot = document.querySelector('[data-notice-dot]');
-    if (status) status.textContent = open ? 'Open now · Closes at 12 Midnight' : 'Closed · Opens at 7:00 AM';
+    const veryNarrow = window.matchMedia('(max-width: 320px)').matches;
+    if (status) status.textContent = open ? (veryNarrow ? 'Open · Midnight' : 'Open now · Closes at 12 Midnight') : (veryNarrow ? 'Closed · 7 AM' : 'Closed · Opens at 7:00 AM');
     if (dot) dot.classList.toggle('is-closed', !open);
   }
   updateBranchStatus(); setInterval(updateBranchStatus, 60_000);
