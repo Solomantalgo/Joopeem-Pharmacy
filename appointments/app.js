@@ -15,7 +15,8 @@
     tabs.forEach(tab => { const active = tab.dataset.view === name; tab.classList.toggle('active', active); active ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current'); });
     document.querySelectorAll('.view').forEach(view => { view.hidden = view.id !== name + '-view'; });
     if (name === 'appointments') renderRequests();
-    $('#workspace').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (window.matchMedia('(min-width: 901px)').matches) $('.content-column').scrollTo({ top: 0, behavior: 'smooth' });
+    else $('#workspace').scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   function renderDates() {
     const today = new Date(); today.setHours(0, 0, 0, 0);

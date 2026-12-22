@@ -12,6 +12,7 @@ Build a shareable appointment request showcase at `/appointments` for client pre
 - Use the approved polished Nyanama storefront photo in its natural aspect ratio inside a framed panel. Show the whole sign and entrance; do not use a tall cover crop. Keep the caption explicit that this is the Nyanama branch.
 - Use the real Jopeem counter consultation photo for general check-ups. Generated skin, eye, and ENT images are illustrative service photos and must not imply the pictured people are Jopeem staff.
 - Keep the appointment workspace focused on Request a visit, My appointments, and How it works. There is no need for profile, prescription, or notification tabs.
+- On wide screens, keep the left appointment navigation and storefront panel sticky below the Jopeem header so the booking content scrolls between them. On phones, place the three appointment tabs in a fixed bottom navigation bar and leave content clearance for it.
 
 ## Booking behavior
 
@@ -24,6 +25,7 @@ Build a shareable appointment request showcase at `/appointments` for client pre
 
 - Support desktop, tablet, and narrow phone widths without horizontal page overflow.
 - Keep the sticky Jopeem header usable at small widths, with navigation available through the mobile menu.
+- Keep mobile appointment navigation at the bottom of the screen without covering form actions or footer content.
 - Preserve visible focus styles, labelled controls, keyboard navigation, readable contrast, and reduced-motion support.
 
 ## Review checklist
