@@ -1,0 +1,26 @@
+# Appointment request demo
+
+## Purpose
+
+Create a shareable demonstration of a clinic appointment request experience at `/appointments`. It is a portfolio example for a prospect, not a Jopeem Pharmacy service. Keep it separate from Jopeem navigation, product pages, and customer flows. Provide a link back to the Jopeem home page.
+
+## Experience
+
+- Present the page as a **demo** by Solomantalgo Web Design, with neutral clinic branding that does not claim to be the prospect's live booking system.
+- Guide visitors through service, preferred date and time, contact details, review, and confirmation.
+- Include check-up, skin, eye, ENT, and other consultation options, reflecting the services mentioned in the prospect conversation without using their name or logo.
+- Use a responsive, polished interface with clear progress, labels, validation, keyboard access, and a concise mobile layout.
+- Make the request interactive entirely in the browser. Do not transmit or store names, phone numbers, or appointment details. The success state must say clearly that the request was simulated and nothing was sent.
+- Allow the visitor to start again. Offer a route back to the Jopeem home page.
+
+## Technical approach
+
+- Add `appointments/index.html` plus local CSS and JS. Vercel serves the directory at `/appointments`.
+- Keep all demo assets self-contained. Do not add an appointments link to the main site.
+- Use client-side required field and future-date validation; avoid server APIs and third-party form services.
+
+## Review points
+
+- Confirm `/appointments` resolves on the deployed site.
+- Confirm the form can move forward and back, catches missing details, and ends in an explicitly simulated confirmation.
+- Check desktop and mobile layouts and ensure no unintended link appears on Jopeem pages.
