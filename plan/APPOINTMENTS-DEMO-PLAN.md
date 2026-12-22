@@ -6,12 +6,12 @@ Create a shareable demonstration of a clinic appointment request experience at `
 
 ## Experience
 
-- Present the page as a **demo** by Solomantalgo Web Design, with neutral clinic branding that does not claim to be the prospect's live booking system.
+- Present the page as a **demo** by Solomantalgo Web Design, with neutral clinic branding that does not claim to be the prospect's live booking system. The header includes Jopeem's real logo and a compact Jopeem navigation for routing back to the main site and its existing sections.
 - Guide visitors through service, preferred date and time, contact details, review, and confirmation.
 - Include check-up, skin, eye, ENT, and other consultation options, reflecting the services mentioned in the prospect conversation without using their name or logo.
-- Use a responsive, polished interface with clear progress, labels, validation, keyboard access, and a concise mobile layout.
+- Use a responsive, polished interface with clear progress, labels, validation, keyboard access, and a concise mobile layout. Prefer the real Jopeem logo and custom inline SVGs over decorative unicode glyphs; use a restrained green palette and card treatment consistent with the main site.
 - Make the request interactive entirely in the browser. Do not transmit or store names, phone numbers, or appointment details. The success state must say clearly that the request was simulated and nothing was sent.
-- Allow the visitor to start again. Offer a route back to the Jopeem home page.
+- Allow the visitor to start again. Route back to the Jopeem site through the Jopeem navigation; avoid a separate competing return-to-site button.
 
 ## Technical approach
 
