@@ -4,3 +4,18 @@
 @media(max-width:900px){.site-header{padding:12px 20px}.site-header nav{display:none;position:absolute;top:100%;right:15px;left:15px;flex-wrap:wrap;justify-content:center;border-radius:15px;background:#fff;box-shadow:0 15px 30px #123d2c25}.site-header nav.open{display:flex}.menu-button{display:block}.workspace{grid-template-columns:150px minmax(0,1fr)}.exterior{grid-column:1/-1;min-height:250px}.exterior>img{height:250px;min-height:0;object-position:center 45%}.exterior:after{inset:0;background:linear-gradient(90deg,#0a2d24b5,transparent)}.exterior-caption{left:25px;bottom:25px}.exterior-caption strong{font-size:22px}.portal-note{display:none}}
 @media(max-width:650px){.notice{font-size:9px}.site-header{min-height:68px}.brand b{font-size:15px}.brand small{font-size:8px}.brand-mark{width:40px;height:40px}.brand-mark img{width:36px;height:36px}.header-home{display:none}.workspace{display:flex;flex-direction:column}.portal-nav{flex-direction:row;overflow:auto;gap:6px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}.portal-title{display:none}.portal-tab{flex:none;width:auto;min-height:38px;padding:6px 10px;font-size:10px}.portal-tab span{width:22px;height:22px;font-size:8px}.content-column{padding:25px 15px}.page-intro h1,.secondary-view h1{font-size:32px}.booking{padding:20px 15px}.stepper{gap:4px}.step-dot{flex-direction:column;gap:3px;text-align:center}.step-dot small{font-size:8px}.service{grid-template-columns:77px minmax(0,1fr) 17px;gap:9px;min-height:76px;padding:6px 9px 6px 6px}.service img{width:77px;height:63px}.service strong{font-size:12px}.service small{font-size:9px}.date-options{grid-template-columns:repeat(4,minmax(0,1fr))}.time-options{grid-template-columns:repeat(2,minmax(0,1fr))}.field-row,.help-grid{grid-template-columns:1fr}.exterior{order:3}.exterior>img{height:220px}.exterior-caption strong{font-size:19px}.exterior-caption small{font-size:9px}.secondary-view{padding-top:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* Keep every workspace tab visible without an inner horizontal scrollbar. */
+@media(max-width:900px){
+  .workspace{display:flex;flex-direction:column}
+  .portal-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line)}
+  .portal-title,.portal-note{display:none}
+  .portal-tab{width:100%;min-width:0;min-height:48px;justify-content:center;text-align:center;white-space:normal}
+  .content-column{width:100%;padding:30px 22px}
+  .exterior{width:100%;min-height:260px}
+}
+@media(max-width:650px){
+  .portal-nav{gap:5px;padding:9px}
+  .portal-tab{flex-direction:column;gap:3px;min-height:62px;padding:5px 3px;font-size:9px;line-height:1.15}
+  .portal-tab span{flex:none}
+  .content-column{padding:25px 15px}
+}
